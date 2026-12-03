@@ -31,6 +31,9 @@ export default async function AdminProductsPage({
   const canManage = currentUser?.role === "ADMIN" || Boolean(currentUser?.permissions.includes("MANAGE_PRODUCTS"));
   const products = productPage.products.map((product) => ({
     ...product,
+    tags: Array.isArray(product.tags)
+      ? product.tags.filter((tag): tag is string => typeof tag === "string")
+      : [],
     discountPercent: product.discountPercent?.toString() ?? null,
     translations: normalizeProductTranslations(product.translations),
     createdAt: product.createdAt.toISOString(),
