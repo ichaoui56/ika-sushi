@@ -38,7 +38,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const user = await prisma.user.findFirst({
           where: isEmail
-            ? { email: { equals: identifier, mode: "insensitive" } }
+            ? { email: { equals: identifier } }
             : { normalizedPhone },
         });
 

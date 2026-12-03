@@ -31,9 +31,9 @@ export async function getAdminCategoryPage({
   const where = searchTerm
     ? {
         OR: [
-          { name: { contains: searchTerm, mode: "insensitive" as const } },
-          { slug: { contains: searchTerm, mode: "insensitive" as const } },
-          { description: { contains: searchTerm, mode: "insensitive" as const } },
+          { name: { contains: searchTerm } },
+          { slug: { contains: searchTerm } },
+          { description: { contains: searchTerm } },
         ],
       }
     : undefined;

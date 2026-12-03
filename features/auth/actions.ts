@@ -30,7 +30,7 @@ export async function loginAction(
   const identifier = parsed.data.identifier.trim().toLowerCase();
   const user = await prisma.user.findFirst({
     where: identifier.includes("@")
-      ? { email: { equals: identifier, mode: "insensitive" } }
+      ? { email: { equals: identifier } }
       : { normalizedPhone: normalizePhoneNumber(identifier) },
     select: { role: true, permissions: { select: { permission: true } } },
   });

@@ -45,8 +45,8 @@ export async function getAdminOrders(filters: { status?: OrderStatus; query?: st
       ...(Object.keys(createdAt).length ? { createdAt } : {}),
       ...(query ? {
         OR: [
-          { reference: { contains: query, mode: "insensitive" } },
-          { customerName: { contains: query, mode: "insensitive" } },
+          { reference: { contains: query } },
+          { customerName: { contains: query } },
           { customerPhone: { contains: query } },
         ],
       } : {}),

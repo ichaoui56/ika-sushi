@@ -39,9 +39,9 @@ export async function getAdminProducts({
   const where: Prisma.ProductWhereInput = {
     ...(searchTerm ? {
       OR: [
-        { name: { contains: searchTerm, mode: "insensitive" } },
-        { slug: { contains: searchTerm, mode: "insensitive" } },
-        { description: { contains: searchTerm, mode: "insensitive" } },
+        { name: { contains: searchTerm } },
+        { slug: { contains: searchTerm } },
+        { description: { contains: searchTerm } },
       ],
     } : {}),
     ...(categoryId ? { categories: { some: { categoryId } } } : {}),

@@ -56,9 +56,9 @@ export async function getStaffUserPage({
     ...(searchTerm
       ? {
           OR: [
-            { name: { contains: searchTerm, mode: "insensitive" as const } },
+            { name: { contains: searchTerm } },
             { phone: { contains: searchTerm } },
-            { email: { contains: searchTerm, mode: "insensitive" as const } },
+            { email: { contains: searchTerm } },
           ],
         }
       : {}),

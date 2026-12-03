@@ -1,5 +1,5 @@
 import "server-only";
-import webPush from "web-push";
+import * as webPush from "web-push";
 import { prisma } from "./prisma";
 
 export interface DeliveryPushPayload {

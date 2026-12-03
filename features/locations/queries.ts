@@ -24,8 +24,8 @@ export async function getAdminLocationPage({
   const where = searchTerm
     ? {
         OR: [
-          { name: { contains: searchTerm, mode: "insensitive" as const } },
-          { slug: { contains: searchTerm, mode: "insensitive" as const } },
+          { name: { contains: searchTerm } },
+          { slug: { contains: searchTerm } },
         ],
       }
     : undefined;
