@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -112,7 +112,7 @@ model EmployeePermission {
 model Category {
   id          String            @id @default(cuid())
   name        String
-  translations Json              @default("{}") @db.JsonB
+  translations Json              @default("{}")
   slug        String            @unique
   description String?           @db.Text
   imageUrl    String?
@@ -131,9 +131,9 @@ model Product {
   name                  String
   slug                  String            @unique
   description           String            @db.Text
-  translations          Json              @default("{}") @db.JsonB
+  translations          Json              @default("{}")
   shortDescription      String?           @db.VarChar(500)
-  tags                  String[]          @default([])
+  tags                  Json              @default("[]")
   priceMinor            Int
   originalPriceMinor    Int?
   currency              String            @default("MAD") @db.VarChar(3)
@@ -183,7 +183,7 @@ model ProductImage {
 model HeroSlide {
   id                String    @id @default(cuid())
   title             String
-  translations      Json      @default("{}") @db.JsonB
+  translations      Json      @default("{}")
   subtitle          String?
   description       String?   @db.Text
   imageUrl          String
@@ -209,7 +209,7 @@ model HeroSlide {
 model Location {
   id                   String       @id @default(cuid())
   name                 String
-  translations         Json         @default("{}") @db.JsonB
+  translations         Json         @default("{}")
   slug                 String       @unique
   deliveryAvailable    Boolean      @default(true)
   deliveryFeeMinor     Int          @default(0)
