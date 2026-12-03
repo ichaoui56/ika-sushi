@@ -2,6 +2,7 @@ import { AdminPageHeading } from "../AdminShell";
 import ProductManager from "../ProductManager";
 import { getProductCategoryOptions } from "../../../features/categories/queries";
 import { getAdminProducts } from "../../../features/products/queries";
+import { normalizeProductTags } from "../../../features/products/tags";
 import { normalizeProductTranslations } from "../../../features/products/translations";
 import { getCurrentUser } from "../../../lib/auth/session";
 
@@ -31,9 +32,7 @@ export default async function AdminProductsPage({
   const canManage = currentUser?.role === "ADMIN" || Boolean(currentUser?.permissions.includes("MANAGE_PRODUCTS"));
   const products = productPage.products.map((product) => ({
     ...product,
-    tags: Array.isArray(product.tags)
-      ? product.tags.filter((tag): tag is string => typeof tag === "string")
-      : [],
+    tags: normalizeProductTags(product.tags),
     discountPercent: product.discountPercent?.toString() ?? null,
     translations: normalizeProductTranslations(product.translations),
     createdAt: product.createdAt.toISOString(),

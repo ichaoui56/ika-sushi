@@ -2,6 +2,7 @@ import "server-only";
 import { getVisibleHeroSlides } from "../../features/hero/queries";
 import { normalizeHeroTranslations } from "../../features/hero/translations";
 import { getActiveCatalog } from "../../features/products/queries";
+import { normalizeProductTags } from "../../features/products/tags";
 import { normalizeProductTranslations } from "../../features/products/translations";
 import { normalizeCategoryTranslations } from "../../features/categories/translations";
 import type { HeroSlideContent } from "../pages/home/sections/HeroSection";
@@ -40,7 +41,7 @@ export async function getStorefrontCatalog() {
         quantity: 1,
         description: product.description,
         shortDescription: product.shortDescription ?? undefined,
-        tags: product.tags,
+        tags: normalizeProductTags(product.tags),
         categories: productCategories.map(({ id }) => id),
         categoryDetails: productCategories,
         isBestSeller: product.isFeaturedBestSeller,
