@@ -22,7 +22,7 @@ export default async function AdminReportsPage() {
   const stats = await getOrderReportSummary();
   const maxDailyOrders = Math.max(...stats.days.map((day) => day.orderCount), 1);
   const todayLabel = new Intl.DateTimeFormat("fr-MA", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
-  const statusCounts = new Map(stats.statusCounts.map(({ status, count }) => [status, count]));
+  const statusCounts = new Map(stats.statusCounts.map(({ status, count }: { status: keyof typeof statusLabels; count: number }) => [status, count] as const));
 
   return (
     <div className="Ika-reports">
