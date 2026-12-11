@@ -27,8 +27,8 @@ npm start
 
 ## Database foundation
 
-The platform database uses PostgreSQL and Prisma. Copy `.env.example` to `.env`
-and set `DATABASE_URL` before running Prisma commands. Set `ADMIN_NAME`,
+The platform database uses MySQL and Prisma. Copy `.env.example` to `.env`
+and set `DATABASE_URL` to a MySQL connection string before running Prisma commands. Set `ADMIN_NAME`,
 `ADMIN_PHONE`, and a unique `ADMIN_PASSWORD` of at least 8 characters before
 seeding the initial administrator.
 
@@ -39,12 +39,16 @@ npm run db:migrate
 npm run db:seed
 ```
 
-The current schema and initial migration establish users, secure sessions and
+The current schema and MySQL baseline migration establish users, secure sessions and
 permissions, catalog data, hero slides, delivery locations and addresses,
 orders with immutable item snapshots and status history, delivery assignments,
 and store settings. Do not commit `.env` or production credentials. Database
-migrations require a reachable PostgreSQL instance; Pinata image operations
+migrations require a reachable MySQL instance; Pinata image operations
 also require server-side credentials before they can be exercised.
+
+The baseline migration is for a new MySQL database. Existing PostgreSQL data
+is not transferred by Prisma migrations and must be exported and imported
+separately before switching the application connection.
 
 ## Delivery push notifications
 
