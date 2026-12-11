@@ -1,9 +1,9 @@
 "use server";
 
-import argon2 from "argon2";
 import { revalidatePath } from "next/cache";
 import { OrderStatus, Prisma, UserRole, UserStatus } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
+import { hashPassword } from "../../lib/password-hashing";
 import { requireAnyPermission, requirePermission } from "../../lib/auth/permissions";
 import { normalizePhoneNumber } from "../auth/schemas";
 import { staffCreateSchema, staffUpdateSchema } from "./schemas";
@@ -16,7 +16,7 @@ export async function createStaffUser(input: unknown) {
   const normalizedPhone = normalizePhoneNumber(data.phone);
   if (normalizedPhone.length < 8 || normalizedPhone.length > 15) return { success: false, message: "Enter a valid phone number." };
 
-  const passwordHash = await argon2.hash(data.password, { type: argon2.argon2id, memoryCost: 19_456, timeCost: 2, parallelism: 1 });
+  const passwordHash = await hashPassword(data.password);
   try {
     await prisma.user.create({
       data: {
@@ -65,7 +65,7 @@ export async function updateStaffUser(input: unknown) {
     profile.normalizedPhone = normalizedPhone;
   }
   if (data.email !== undefined) profile.email = data.email || null;
-  if (data.password) profile.passwordHash = await argon2.hash(data.password, { type: argon2.argon2id, memoryCost: 19_456, timeCost: 2, parallelism: 1 });
+  if (data.password) profile.passwordHash = await hashPassword(data.password);
 
   try {
     await prisma.$transaction(async (transaction) => {

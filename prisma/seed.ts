@@ -1,8 +1,8 @@
 import "dotenv/config";
-import argon2 from "argon2";
 import { PrismaClient, UserRole } from "@prisma/client";
 import { catalogProducts, menuCategories } from "../components/store/products";
 import { normalizePhoneNumber } from "../features/auth/schemas";
+import { hashPassword } from "../lib/password-hashing";
 
 const prisma = new PrismaClient();
 const heroSlides = [
@@ -52,12 +52,7 @@ async function main() {
     if (password.length < 8) throw new Error("ADMIN_PASSWORD must contain at least 8 characters.");
 
     const normalizedPhone = normalizePhoneNumber(phone);
-    const passwordHash = await argon2.hash(password, {
-      type: argon2.argon2id,
-      memoryCost: 19_456,
-      timeCost: 2,
-      parallelism: 1,
-    });
+    const passwordHash = await hashPassword(password);
 
     await prisma.user.upsert({
       where: { normalizedPhone },
