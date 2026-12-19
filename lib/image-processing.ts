@@ -1,6 +1,8 @@
 import "server-only";
 import sharp from "sharp";
 
+sharp.concurrency(2);
+
 export const MAX_COMPRESSED_IMAGE_BYTES = 49_000;
 
 const MAX_INPUT_PIXELS = 40_000_000;
