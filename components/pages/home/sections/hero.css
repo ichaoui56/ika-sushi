@@ -22,6 +22,7 @@
 .ikh-actions { grid-area: actions !important; align-self: start !important; justify-self: center !important; width: min(100%,520px) !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; margin-top: 26px !important; animation: ikh-in .8s .3s ease both !important; }
 .ikh-action-row { display: flex !important; gap: 10px !important; }
 .ikh-action-row .ikh-btn { min-width: 170px !important; }
+.ikh-action-row .ikh-login-link { min-width: 140px !important; }
 .ikh-language { flex: 0 0 auto !important; }
 .ikh-language .Ika-language-switcher { position: relative !important; }
 .ikh-language .Ika-language-trigger { min-height: 50px !important; min-width: 62px !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important; padding: 8px !important; border: 1px solid rgba(255,255,255,.85) !important; border-radius: 12px !important; color: #fff !important; background: rgba(8,8,14,.4) !important; backdrop-filter: blur(10px) !important; }
@@ -91,6 +92,7 @@ body:has(.ikh) .Ika-floating-panel .Ika-count-badge { background: #e84135 !impor
   .ikh-actions { width: 100% !important; margin-top: 58px !important; flex-direction: column !important; gap: 0 !important; }
   .ikh-action-row { width: 100% !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
   .ikh-action-row .ikh-btn { width: 100% !important; min-width: 0 !important; height:42px!important; min-height:42px!important; border-radius:0!important; padding:6px 7px!important; font-size:10px!important; letter-spacing:.08em!important; }
+  .ikh-action-row .ikh-login-link { grid-column: 1 / -1 !important; }
   .ikh-language { display: none !important; }
   .ikh-desktop-action { display: none !important; }
   .ikh-mobile-action { display: inline !important; }

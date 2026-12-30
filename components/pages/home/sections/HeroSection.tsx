@@ -35,7 +35,7 @@ export interface HeroSlideContent {
   };
 }
 
-export default function HeroSection({ slides = [] }: { slides?: HeroSlideContent[] }) {
+export default function HeroSection({ slides = [], isAuthenticated = false }: { slides?: HeroSlideContent[]; isAuthenticated?: boolean }) {
   const [index, setIndex] = useState(0);
   const { cartCount } = useStore();
   const slide = slides[index] ?? slides[0];
@@ -106,6 +106,7 @@ export default function HeroSection({ slides = [] }: { slides?: HeroSlideContent
             <div className="ikh-action-row">
               <Link className="ikh-btn ikh-primary" href="/#ikh-next">Commander <span aria-hidden="true">→</span></Link>
               <Link className="ikh-btn" href="/orders"><span className="ikh-desktop-action">Suivre votre commande</span><span className="ikh-mobile-action">Réserver une table</span></Link>
+              {!isAuthenticated && <Link className="ikh-btn ikh-login-link" href="/login">Se connecter</Link>}
             </div>
             {/* <div className="ikh-language"><LanguageSwitcher /></div> */}
           </div>

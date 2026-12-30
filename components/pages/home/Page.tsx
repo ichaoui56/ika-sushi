@@ -5,6 +5,7 @@ import { Footer } from "../../layout/Footer";
 import HeroSection from "./sections/HeroSection";
 import ValidthemeShopAreaSection from "./sections/ValidthemeShopAreaSection";
 import { getHomeStorefrontData } from "../../store/storefront-data";
+import { getCurrentUser } from "../../../lib/auth/session";
 
 export default async function Page() {
   let storefront;
@@ -14,13 +15,14 @@ export default async function Page() {
     console.error("Unable to load homepage storefront data.", error);
     storefront = { categories: [], products: [], heroSlides: [], bestSellers: [], promotions: [] };
   }
+  const currentUser = await getCurrentUser();
 
   return (
     <LegacyPage dark>
       <Preloader />
       <SiteHeader />
       <main>
-        <HeroSection slides={storefront.heroSlides} />
+        <HeroSection slides={storefront.heroSlides} isAuthenticated={Boolean(currentUser)} />
         <ValidthemeShopAreaSection products={storefront.products} categories={storefront.categories} />
 
         <section className="Ika-promo-banner" aria-labelledby="Ika-promo-title">

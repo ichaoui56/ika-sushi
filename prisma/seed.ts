@@ -83,6 +83,7 @@ async function main() {
         name,
         slug: slugify(name),
         sortOrder: index,
+        translations: {},
       },
       update: {},
     });
@@ -95,6 +96,7 @@ async function main() {
         name: category.name,
         slug: category.id,
         sortOrder: index,
+        translations: {},
       },
       update: {},
     });
@@ -129,6 +131,7 @@ async function main() {
         isOnPromotion: discountPercent !== null,
         isFeaturedBestSeller: product.isBestSeller ?? false,
         sortOrder: index,
+        translations: {},
         categories: {
           create: product.categories.map((categoryId) => ({
             category: { connect: { slug: categoryId } },
@@ -156,6 +159,7 @@ async function main() {
         ctaText: "COMMANDER",
         ctaDestination: "/food-menu",
         sortOrder: index,
+        translations: {},
         isActive: true,
       },
     });

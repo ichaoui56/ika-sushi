@@ -50,11 +50,17 @@ The baseline migration is for a new MySQL database. Existing PostgreSQL data
 is not transferred by Prisma migrations and must be exported and imported
 separately before switching the application connection.
 
-## Delivery push notifications
+## Web push notifications
 
 Generate a VAPID key pair with `npx web-push generate-vapid-keys` and set
 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` in the
-deployment environment. Apply the Prisma migration with `npm run db:migrate`.
-Couriers can then enable notifications from `/delivery`; assignment alerts are
-sent to their subscribed browsers and installed home-screen app.
+deployment environment. Never expose `VAPID_PRIVATE_KEY` to browser code.
+
+Apply database changes with `npx prisma db push` for the existing database or
+`npx prisma migrate deploy` in a migration-managed production environment.
+Administrators can enable notifications from `/admin/settings`, couriers from
+`/delivery`, and assignment/new-order alerts use the shared service worker.
+
+Production requires HTTPS. iPhone/iPad requires iOS/iPadOS 16.4 or later and
+the app must be installed to the Home Screen before notifications are enabled.
 # ika-sushi

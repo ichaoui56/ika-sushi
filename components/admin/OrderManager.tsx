@@ -313,6 +313,11 @@ export default function OrderManager({ orders, page, hasNextPage, hasPreviousPag
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [selectedOrderId]);
 
+  useEffect(() => {
+    const orderId = new URLSearchParams(window.location.search).get("orderId");
+    if (orderId) void openDetails(orderId);
+  }, []);
+
   const openDetails = async (orderId: string) => {
     setSelectedOrderId(orderId);
     setSelectedOrder(null);

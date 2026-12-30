@@ -72,13 +72,28 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "IKA Sushi";
   const options = {
     body: payload.body || "Your order has been updated.",
-    icon: "/logo.png",
-    badge: "/logo.png",
+    icon: "/pwa-192.png",
+    badge: "/pwa-badge-96.png",
     tag: payload.tag || "ika-sushi-order",
-    data: { url: payload.url || "/" },
+    data: { url: payload.url || "/admin/orders" },
     renotify: true,
+    timestamp: Date.now(),
+    vibrate: [200, 100, 200],
   };
   event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil((async () => {
+    const registration = await self.registration.pushManager.subscribe(event.oldSubscription
+      ? { userVisibleOnly: true, applicationServerKey: event.oldSubscription.options?.applicationServerKey }
+      : { userVisibleOnly: true });
+    await fetch("/api/admin/push-subscription", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(registration),
+    }).catch(() => undefined);
+  })());
 });
 
 self.addEventListener("notificationclick", (event) => {

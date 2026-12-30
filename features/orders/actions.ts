@@ -6,6 +6,7 @@ import { OrderStatus, UserRole } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../../lib/prisma";
 import { sendDeliveryPush } from "../../lib/delivery-push";
+import { sendAdminOrderPush } from "../../lib/admin-push";
 import { signIn } from "../../auth";
 import { getCurrentUser } from "../../lib/auth/session";
 import { requirePermission } from "../../lib/auth/permissions";
@@ -19,6 +20,7 @@ export interface CheckoutResult {
   message: string;
   hasAccount?: boolean;
   order?: {
+    id: string;
     reference: string;
     customerName: string;
     customerPhone: string;
@@ -220,6 +222,7 @@ export async function createCheckoutOrder(input: unknown): Promise<CheckoutResul
       });
 
       return {
+        id: order.id,
         reference: order.reference,
         customerName: data.name,
         customerPhone: data.phone,
@@ -242,6 +245,17 @@ export async function createCheckoutOrder(input: unknown): Promise<CheckoutResul
 
     revalidatePath("/admin/orders");
     revalidatePath("/orders");
+    try {
+      const total = (result.totalMinor / 100).toFixed(2);
+      await sendAdminOrderPush({
+        title: "New Order Received!",
+        body: `Order ${result.reference} has been placed. Total: ${total} MAD. Check your dashboard.`,
+        url: `/admin/orders?orderId=${encodeURIComponent(result.id)}`,
+        tag: `admin-order-${result.id}`,
+      });
+    } catch (pushError) {
+      console.error("[admin-push] New order push delivery failed; checkout remains successful.", pushError);
+    }
     if (!currentUser && data.password) {
       try {
         await signIn("credentials", {

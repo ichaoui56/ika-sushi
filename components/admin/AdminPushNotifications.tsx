@@ -1,0 +1,171 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+interface SubscriptionRow {
+  id: string;
+  endpoint: string;
+  deviceName: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+function decodeVapidPublicKey(value: string) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+  const decoded = atob(padded);
+  return Uint8Array.from(decoded, (character) => character.charCodeAt(0));
+}
+
+export default function AdminPushNotifications() {
+  const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
+  const [enabled, setEnabled] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [subscriptions, setSubscriptions] = useState<SubscriptionRow[]>([]);
+  const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
+
+  const refresh = async () => {
+    const response = await fetch("/api/admin/push-subscription", { cache: "no-store" });
+    if (response.ok) {
+      const data = await response.json() as { subscriptions: SubscriptionRow[] };
+      setSubscriptions(data.subscriptions);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      setPermission("unsupported");
+      return;
+    }
+    setPermission(Notification.permission);
+    void navigator.serviceWorker.ready.then(async (registration) => {
+      const subscription = await registration.pushManager.getSubscription();
+      if (active) setEnabled(Boolean(subscription));
+    }).catch(() => undefined);
+    void refresh();
+    return () => { active = false; };
+  }, []);
+
+  const enableNotifications = async () => {
+    setBusy(true);
+    setMessage("");
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        throw new Error("This browser does not support web push or service workers.");
+      }
+      if (!vapidPublicKey) throw new Error("Push notifications are not configured on this server.");
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isIOS && !isStandalone) {
+        throw new Error("On iPhone or iPad, install IKA Sushi to your Home Screen first, then enable notifications from the installed app.");
+      }
+
+      const granted = await Notification.requestPermission();
+      setPermission(granted);
+      if (granted !== "granted") {
+        setMessage(granted === "denied" ? "Notifications are denied. Allow notifications in this browser or device settings." : "Notification permission was not granted.");
+        return;
+      }
+
+      await navigator.serviceWorker.register("/sw.js");
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeVapidPublicKey(vapidPublicKey),
+        });
+      }
+      const response = await fetch("/api/admin/push-subscription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(subscription),
+      });
+      if (!response.ok) throw new Error("Could not save this device subscription.");
+      setEnabled(true);
+      setMessage("Push notifications enabled for this device.");
+      await refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not enable push notifications.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const disableNotifications = async () => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        const response = await fetch("/api/admin/push-subscription", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: subscription.endpoint }),
+        });
+        if (!response.ok) throw new Error("Could not remove this device subscription.");
+        await subscription.unsubscribe();
+      }
+      setEnabled(false);
+      setMessage("Push notifications disabled for this device.");
+      await refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not disable push notifications.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeDevice = async (subscription: SubscriptionRow) => {
+    setBusy(true);
+    try {
+      await fetch("/api/admin/push-subscription", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint: subscription.endpoint }),
+      });
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendTest = async () => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/push-subscription/test", { method: "POST" });
+      if (!response.ok) throw new Error("Could not send the test notification.");
+      setMessage("Test notification sent to active admin devices.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not send the test notification.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return <section className="Ika-admin-form" aria-labelledby="admin-push-heading">
+    <div className="Ika-admin-form-heading"><div><span>NOTIFICATIONS</span><h2 id="admin-push-heading">Push Notifications</h2></div></div>
+    <p><strong>Permission:</strong> {permission === "unsupported" ? "Unsupported" : permission}</p>
+    <p><strong>Current device:</strong> {enabled ? "Registered" : "Not registered"}</p>
+    <div className="Ika-admin-form-grid">
+      <button type="button" className="Ika-admin-button" disabled={busy || enabled || permission === "unsupported" || !vapidPublicKey} onClick={() => void enableNotifications()}>
+        Enable Notifications
+      </button>
+      {enabled && <button type="button" className="Ika-admin-button" disabled={busy} onClick={() => void disableNotifications()}>Disable Notifications</button>}
+      <button type="button" className="Ika-admin-button" disabled={busy || subscriptions.length === 0} onClick={() => void sendTest()}>Send Test Notification</button>
+    </div>
+    {message && <p className="Ika-admin-feedback" role="status">{message}</p>}
+    <h3>Registered devices</h3>
+    {subscriptions.length === 0 ? <p>No active devices are registered.</p> : <div>
+      {subscriptions.map((subscription) => <div key={subscription.id} className="Ika-admin-form-grid" style={{ alignItems: "center", marginBottom: "8px" }}>
+        <div><strong>{subscription.deviceName || "Web browser"}</strong><br /><small>Registered {new Date(subscription.createdAt).toLocaleString()}</small></div>
+        <button type="button" className="Ika-admin-button" disabled={busy} onClick={() => void removeDevice(subscription)}>Remove</button>
+      </div>)}
+    </div>}
+  </section>;
+}
