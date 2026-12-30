@@ -83,6 +83,7 @@ model User {
   pushSubscriptions     PushSubscription[]
 
   @@index([role, status])
+  @@index([role, createdAt])
   @@index([createdAt])
 }
 
@@ -112,7 +113,7 @@ model EmployeePermission {
 model Category {
   id          String            @id @default(cuid())
   name        String
-  translations Json              @default("{}")
+  translations Json
   slug        String            @unique
   description String?           @db.Text
   imageUrl    String?
@@ -131,9 +132,9 @@ model Product {
   name                  String
   slug                  String            @unique
   description           String            @db.Text
-  translations          Json              @default("{}")
+  translations          Json
   shortDescription      String?           @db.VarChar(500)
-  tags                  Json              @default("[]")
+  tags                  Json
   priceMinor            Int
   originalPriceMinor    Int?
   currency              String            @default("MAD") @db.VarChar(3)
@@ -153,6 +154,7 @@ model Product {
   @@index([isOnPromotion, isAvailable, sortOrder])
   @@index([isFeaturedBestSeller, isAvailable, sortOrder])
   @@index([createdAt])
+  @@index([sortOrder, createdAt(sort: Desc)])
 }
 
 model ProductCategory {
@@ -183,7 +185,7 @@ model ProductImage {
 model HeroSlide {
   id                String    @id @default(cuid())
   title             String
-  translations      Json      @default("{}")
+  translations      Json
   subtitle          String?
   description       String?   @db.Text
   imageUrl          String
@@ -209,7 +211,7 @@ model HeroSlide {
 model Location {
   id                   String       @id @default(cuid())
   name                 String
-  translations         Json         @default("{}")
+  translations         Json
   slug                 String       @unique
   deliveryAvailable    Boolean      @default(true)
   deliveryFeeMinor     Int          @default(0)
@@ -313,6 +315,7 @@ model OrderStatusHistory {
 
   @@index([orderId, createdAt])
   @@index([changedById])
+  @@index([next, createdAt, orderId])
 }
 
 model DeliveryAssignment {

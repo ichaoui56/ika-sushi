@@ -38,17 +38,26 @@ function animateCartFlight(
   imageUrl?: string,
   sourceRectSnapshot?: StoreFeedbackDetail["sourceRect"],
 ) {
+  const floatingCart = document.querySelector<HTMLElement>(".Ika-floating-panel");
   const bottomCart = document.querySelector<HTMLElement>(".Ika-bottom-nav .Ika-bottom-cart");
   const desktopCart = document.querySelector<HTMLElement>(".Ika-desktop-cart");
+  const floatingCartRect = floatingCart?.getBoundingClientRect();
+  const floatingCartIsVisible = floatingCart
+    && floatingCartRect
+    && floatingCartRect.width > 0
+    && floatingCartRect.height > 0
+    && getComputedStyle(floatingCart).visibility !== "hidden";
   const bottomCartRect = bottomCart?.getBoundingClientRect();
   const bottomCartIsVisible = bottomCart
     && bottomCartRect
     && bottomCartRect.width > 0
     && bottomCartRect.height > 0
     && getComputedStyle(bottomCart).visibility !== "hidden";
-  const target = bottomCartIsVisible
-    ? bottomCart
-    : desktopCart;
+  const target = floatingCartIsVisible
+    ? floatingCart
+    : bottomCartIsVisible
+      ? bottomCart
+      : desktopCart;
   if (!target || (!source.isConnected && !sourceRectSnapshot)) return;
 
   const sourceRect = sourceRectSnapshot ?? source.getBoundingClientRect();

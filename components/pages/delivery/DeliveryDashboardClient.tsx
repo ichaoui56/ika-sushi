@@ -26,6 +26,7 @@ type NotificationState = "checking" | "ready" | "enabled" | "busy" | "denied" | 
 
 const completedStatuses = new Set(["DELIVERED", "CANCELLED"]);
 const statusLabels: Record<string, string> = {
+  READY_FOR_DELIVERY: "Ready for delivery",
   ASSIGNED: "Assigned",
   OUT_FOR_DELIVERY: "On the way",
   DELIVERY_FAILED: "Needs follow-up",
@@ -203,7 +204,7 @@ export default function DeliveryDashboardClient({ orders }: { orders: DeliveryOr
               <div><button className="is-secondary" type="button" onClick={() => setFailedOrderId(null)}>Cancel</button><button className="is-danger" type="submit" disabled={pendingId === order.id || !failureNote.trim()}>{pendingId === order.id ? "Saving…" : "Record failed delivery"}</button></div>
             </form>}
             <footer className="Ika-delivery-order-actions">
-              {order.status === "ASSIGNED" && <button className="is-primary" disabled={pendingId === order.id} onClick={() => void update(order, "OUT_FOR_DELIVERY")}><i className="fas fa-route" aria-hidden="true" />Start delivery</button>}
+              {(order.status === "READY_FOR_DELIVERY" || order.status === "ASSIGNED") && <button className="is-primary" disabled={pendingId === order.id} onClick={() => void update(order, "OUT_FOR_DELIVERY")}><i className="fas fa-route" aria-hidden="true" />Start delivery</button>}
               {order.status === "OUT_FOR_DELIVERY" && <><button className="is-primary" disabled={pendingId === order.id} onClick={() => void update(order, "DELIVERED")}><i className="fas fa-check" aria-hidden="true" />Mark delivered</button>{failedOrderId !== order.id && <button className="is-secondary" disabled={pendingId === order.id} onClick={() => { setFailureNote("Customer could not be reached."); setFailedOrderId(order.id); }}><i className="fas fa-phone-slash" aria-hidden="true" />Customer unreachable</button>}</>}
               {order.status === "DELIVERY_FAILED" && <span className="Ika-delivery-attention-copy"><i className="fas fa-user-clock" aria-hidden="true" />Waiting for reassignment</span>}
               {completedStatuses.has(order.status) && <span className="Ika-delivery-complete-copy"><i className="fas fa-check-circle" aria-hidden="true" />Delivery closed</span>}

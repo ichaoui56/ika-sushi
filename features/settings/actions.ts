@@ -1,7 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "../../lib/prisma";
+import { CACHE_TAGS } from "../../lib/cache-tags";
 import { requirePermission } from "../../lib/auth/permissions";
 import { storeSettingsSchema } from "./schemas";
 
@@ -18,5 +19,6 @@ export async function updateStoreSettings(input: unknown) {
   })));
   revalidatePath("/");
   revalidatePath("/admin/settings");
+  revalidateTag(CACHE_TAGS.openingHours);
   return { success: true, message: "Website settings updated." };
 }

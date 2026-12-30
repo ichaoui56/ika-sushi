@@ -1,14 +1,16 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { getVisibleHeroSlides } from "../../features/hero/queries";
 import { normalizeHeroTranslations } from "../../features/hero/translations";
 import { getActiveCatalog } from "../../features/products/queries";
 import { normalizeProductTags } from "../../features/products/tags";
 import { normalizeProductTranslations } from "../../features/products/translations";
 import { normalizeCategoryTranslations } from "../../features/categories/translations";
+import { CACHE_TAGS } from "../../lib/cache-tags";
 import type { HeroSlideContent } from "../pages/home/sections/HeroSection";
 import type { CatalogCategory, CatalogProduct } from "./products";
 
-export async function getStorefrontCatalog() {
+async function loadStorefrontCatalog() {
   const records = await getActiveCatalog();
   const categories: CatalogCategory[] = records.map(({ id, name, translations }) => ({
     id,
@@ -57,8 +59,29 @@ export async function getStorefrontCatalog() {
   return { categories, products };
 }
 
+export const getStorefrontCatalog = unstable_cache(
+  loadStorefrontCatalog,
+  ["storefront-catalog"],
+  { revalidate: 60, tags: [CACHE_TAGS.storefront] },
+);
+
+const getCachedHeroSlides = unstable_cache(
+  () => getVisibleHeroSlides(),
+  ["storefront-hero-slides"],
+  { revalidate: 60, tags: [CACHE_TAGS.storefront] },
+);
+
 export async function getHomeStorefrontData() {
-  const [catalog, slides] = await Promise.all([getStorefrontCatalog(), getVisibleHeroSlides()]);
+  const [catalogResult, slidesResult] = await Promise.allSettled([
+    getStorefrontCatalog(),
+    getCachedHeroSlides(),
+  ]);
+
+  const catalog = catalogResult.status === "fulfilled"
+    ? catalogResult.value
+    : { categories: [] as CatalogCategory[], products: [] as CatalogProduct[] };
+  const slides = slidesResult.status === "fulfilled" ? slidesResult.value : [];
+
   const heroSlides: HeroSlideContent[] = slides.map((slide) => ({
     id: slide.id,
     translations: normalizeHeroTranslations(slide.translations),
@@ -82,6 +105,22 @@ export async function getHomeStorefrontData() {
   }));
   const bestSellers = catalog.products.filter((product) => product.isAvailable && product.isBestSeller);
   const promotions = catalog.products.filter((product) => product.isAvailable && product.isOnPromotion);
+
+  if (heroSlides.length === 0) {
+    heroSlides.push({
+      id: "fallback-ika-sushi",
+      eyebrow: "IKA SUSHI",
+      badgeLine: "FRESH DAILY",
+      titleLineOne: "IKA",
+      titleLineTwo: "SUSHI",
+      description: "Une expérience culinaire unique.",
+      image: "/mobile-bg.png",
+      imageAlt: "IKA Sushi",
+      imagePosition: "center",
+      ctaText: "COMMANDER",
+      ctaDestination: "/checkout",
+    });
+  }
 
   return { ...catalog, heroSlides, bestSellers, promotions };
 }

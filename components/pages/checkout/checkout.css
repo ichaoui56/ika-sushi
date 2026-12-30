@@ -1,0 +1,509 @@
+.ckx {
+    --bg: #08080d;
+    --card: rgba(20, 18, 32, .92);
+    --field: rgba(255, 255, 255, .045);
+    --line: rgba(160, 105, 255, .28);
+    --text: #fff;
+    --muted: #a3a3b2;
+    --violet: #8d31e9;
+    --magenta: #d624d8;
+    --green: #20d995;
+    --error: #ff7a85;
+    --shadow: rgba(0, 0, 0, .45);
+    --grad: linear-gradient(105deg, #1688ff, #4c47f4 40%, #8c32eb 72%, #d125db);
+    min-height: 100dvh;
+    color: var(--text);
+    background: var(--bg) url("/images/checkout-bg.webp") center/cover fixed
+}
+
+.ckx .Ika-checkout-page {
+    min-height: 100dvh;
+    padding: 28px 0 60px;
+    background: transparent;
+    color: var(--text)
+}
+
+.ckx .container {
+    max-width: 1240px
+}
+
+.ckx h1,
+.ckx h2,
+.ckx h3,
+.ckx h4,
+.ckx strong,
+.ckx label,
+.ckx legend {
+    color: var(--text)
+}
+
+.ckx p,
+.ckx small,
+.ckx dt {
+    color: var(--muted)
+}
+
+.ckx-head {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+    margin-bottom: 28px
+}
+
+.ckx-head>span {
+    padding: 6px 18px;
+    border-radius: 99px;
+    background: var(--card);
+    border: 1px solid var(--line)
+}
+
+.ckx .ckx-head h1 {
+    margin: 0;
+    font-size: clamp(38px, 6vw, 68px);
+    background: linear-gradient(100deg, var(--text) 40%, var(--magenta), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent
+}
+
+.ckx-head p::after {
+    content: "";
+    display: block;
+    width: 220px;
+    height: 2px;
+    margin: 12px auto 0;
+    background: var(--grad)
+}
+
+.ckx .Ika-checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 26px;
+    align-items: start
+}
+
+.ckx .Ika-checkout-form-panel,
+.ckx .Ika-checkout-summary,
+.ckx .Ika-checkout-empty {
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--card);
+    box-shadow: 0 20px 65px var(--shadow);
+    backdrop-filter: blur(14px)
+}
+
+.ckx .Ika-checkout-summary {
+    position: sticky;
+    top: 24px
+}
+
+.ckx .Ika-checkout-step {
+    display: grid;
+    place-items: center;
+    flex: 0 0 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--violet);
+    color: var(--text);
+    font-size: 24px
+}
+
+.ckx .Ika-checkout-eyebrow {
+    display: none
+}
+
+.ckx .Ika-checkout-field {
+    position: relative
+}
+
+.ckx .Ika-checkout-field input,
+.ckx .Ika-checkout-field textarea,
+.ckx .Ika-checkout-area-selected,
+.ckx .Ika-checkout-area-trigger,
+.ckx .Ika-checkout-area-picker,
+.ckx .Ika-checkout-password-dialog input {
+    width: 100%;
+    min-height: 56px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--field);
+    color: var(--text)
+}
+
+.ckx .Ika-checkout-area-picker {
+    background: var(--bg)
+}
+
+.ckx .Ika-checkout-area-option {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--line)
+}
+
+.ckx .Ika-checkout-area-option:hover,
+.ckx .Ika-checkout-area-option.is-selected {
+    background: var(--field)
+}
+
+.ckx .Ika-checkout-area-selected button,
+.ckx .Ika-checkout-area-picker-head button {
+    background: var(--field);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px
+}
+
+.ckx .Ika-checkout-area-pin {
+    color: var(--magenta)
+}
+
+.ckx input:focus-visible,
+.ckx textarea:focus-visible,
+.ckx button:focus-visible,
+.ckx a:focus-visible {
+    outline: 2px solid var(--magenta);
+    outline-offset: 2px
+}
+
+.ckx [aria-invalid="true"],
+.ckx .Ika-checkout-field input[aria-invalid="true"] {
+    border-color: var(--error)
+}
+
+.ckx .Ika-checkout-field-error,
+.ckx [role="alert"] {
+    color: var(--error)
+}
+
+.ckx .Ika-checkout-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 62px;
+    border: 0;
+    border-radius: 15px;
+    background: var(--grad);
+    color: var(--text);
+    font-weight: 700;
+    text-transform: none;
+    box-shadow: 0 10px 30px var(--line);
+    transition: transform .2s, filter .2s
+}
+
+.ckx .Ika-checkout-submit:hover:not(:disabled) {
+    transform: translateY(-3px);
+    background: #fff;
+    color: #000;
+    filter: none
+}
+
+.ckx .Ika-checkout-submit::after,
+.ckx .Ika-checkout-submit:hover::after {
+    display: none;
+    content: none;
+    transform: none
+}
+
+.ckx .Ika-checkout-submit:disabled {
+    opacity: .65;
+    cursor: not-allowed
+}
+
+.ckx .Ika-checkout-privacy {
+    text-align: center
+}
+
+.ckx .Ika-checkout-privacy i {
+    color: var(--green)
+}
+
+.ckx .Ika-checkout-order-item,
+.ckx .Ika-checkout-totals {
+    border-color: var(--line)
+}
+
+.ckx .Ika-checkout-order-item img {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 12px
+}
+
+.ckx .Ika-checkout-summary-heading>span {
+    padding: 5px 14px;
+    border-radius: 99px;
+    background: var(--violet);
+    color: var(--text)
+}
+
+.ckx .Ika-checkout-total {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--field)
+}
+
+.ckx .Ika-checkout-total strong:last-child {
+    color: var(--magenta);
+    font-size: 28px
+}
+
+.ckx-dialog {
+    width: min(680px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    margin: auto;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--card);
+    color: var(--text);
+    text-align: center;
+    box-shadow: 0 28px 100px var(--shadow), 0 0 45px var(--line);
+    animation: ckx-in .4s ease both
+}
+
+.ckx-dialog::backdrop {
+    background: var(--bg) url("/images/checkout-bg.webp") center/cover
+}
+
+.ckx-loader[open] {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    border: 0;
+    background: transparent;
+    box-shadow: none
+}
+
+.ckx-route-loading {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px;
+}
+
+.ckx-route-loading-content {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+}
+
+.ckx-route-loading .ckx-ring {
+    width: min(112px, 30vw);
+}
+
+.ckx-route-loading .ckx-roll img {
+    max-width: 68px;
+}
+
+.ckx-route-loading p {
+    margin: 0;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.ckx-roll img {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    margin: auto;
+    animation: ckx-float 3s ease-in-out infinite
+}
+
+.ckx-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(320px, 80vw);
+    aspect-ratio: 1
+}
+
+.ckx-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(transparent, var(--violet), var(--magenta), transparent);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), var(--text) 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), var(--text) 0);
+    animation: ckx-spin 1.6s linear infinite
+}
+
+.ckx-check {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    margin: auto;
+    border: 5px solid var(--green);
+    border-radius: 50%;
+    font-size: 40px;
+    box-shadow: 0 0 30px var(--green);
+    animation: ckx-in .5s .15s ease both
+}
+
+.ckx .ckx-success h2 {
+    font-size: clamp(30px, 5vw, 48px)
+}
+
+.ckx-ref {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto 18px;
+    padding: 14px 22px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: var(--field);
+    color: var(--text)
+}
+
+.ckx .ckx-ref strong {
+    color: var(--magenta)
+}
+
+.ckx-success ul {
+    padding: 0;
+    list-style: none
+}
+
+.ckx-success li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    text-align: start
+}
+
+.ckx-success li img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 10px
+}
+
+.ckx-success li span {
+    flex: 1
+}
+
+.ckx-success dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    text-align: start
+}
+
+.ckx-success dd {
+    margin: 0;
+    text-align: end;
+    overflow-wrap: anywhere
+}
+
+.ckx .ckx-success .ckx-total {
+    color: var(--magenta);
+    font-size: 24px;
+    font-weight: 700
+}
+
+.ckx-secondary {
+    display: block;
+    margin-top: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    color: var(--text)
+}
+
+.ckx .Ika-checkout-password-dialog {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 24px
+}
+
+.ckx .Ika-checkout-password-panel {
+    background: transparent;
+    color: var(--text)
+}
+
+@keyframes ckx-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.97)
+    }
+}
+
+@keyframes ckx-float {
+    50% {
+        transform: translateY(-12px)
+    }
+}
+
+@keyframes ckx-spin {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+@media(max-width:860px) {
+    .ckx .Ika-checkout-layout {
+        grid-template-columns: 1fr
+    }
+
+    .ckx .Ika-checkout-summary {
+        position: static
+    }
+
+    .ckx .Ika-checkout-form-panel,
+    .ckx .Ika-checkout-summary,
+    .ckx-dialog {
+        padding: 18px
+    }
+}
+
+@media(max-width:520px) {
+    .ckx-dialog.ckx-success {
+        width: calc(100% - 20px);
+        padding: 18px 14px;
+        border-radius: 22px
+    }
+
+    .ckx-success dl {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 8px 10px
+    }
+
+    .ckx-success dt,
+    .ckx-success dd {
+        min-width: 0;
+        font-size: 14px
+    }
+
+    .ckx-success dd[dir="ltr"],
+    .ckx .ckx-success dd.ckx-total {
+        white-space: nowrap;
+        font-size: 16px
+    }
+
+    .ckx-success li strong {
+        white-space: nowrap
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .ckx *,
+    .ckx *::before {
+        animation: none !important;
+        transition: none !important
+    }
+}

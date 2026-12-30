@@ -10,9 +10,8 @@ import "./TrackOrder.css";
 const workflow = [
   { status: "PENDING", title: "Order received", detail: "Your order has reached our kitchen." },
   { status: "CONFIRMED", title: "Order confirmed", detail: "The restaurant has confirmed your order." },
-  { status: "PREPARING", title: "Preparing your sushi", detail: "Our kitchen is preparing your dishes." },
-  { status: "READY_FOR_DELIVERY", title: "Ready for delivery", detail: "Your order is packed and ready to go." },
   { status: "ASSIGNED", title: "Delivery person assigned", detail: "A delivery person is on the way to collect it." },
+  { status: "READY_FOR_DELIVERY", title: "Ready for delivery", detail: "Your order is packed and ready to go." },
   { status: "OUT_FOR_DELIVERY", title: "On the way", detail: "Your order is heading to your door." },
   { status: "DELIVERED", title: "Delivered", detail: "Your order has arrived. Enjoy your meal!" },
 ];
@@ -20,6 +19,7 @@ const workflow = [
 const statusLabels: Record<string, string> = Object.fromEntries(
   workflow.map(({ status, title }) => [status, title]),
 );
+statusLabels.PREPARING = "Order confirmed";
 statusLabels.DELIVERY_FAILED = "Delivery needs attention";
 statusLabels.CANCELLED = "Cancelled";
 
@@ -49,7 +49,7 @@ export default function TrackOrderClient() {
   const dateLocale = locale === "fr" ? "fr-FR" : locale === "ar" ? "ar-MA" : "en-US";
   const orderDate = order ? new Date(order.createdAt) : null;
   const lastCompletedStatus = order?.history.toReversed().find((entry) => entry.status !== "CANCELLED")?.status;
-  const progressStatus = order?.status === "DELIVERY_FAILED" ? "OUT_FOR_DELIVERY" : order?.status === "CANCELLED" ? lastCompletedStatus : order?.status;
+  const progressStatus = order?.status === "DELIVERY_FAILED" ? "OUT_FOR_DELIVERY" : order?.status === "CANCELLED" ? lastCompletedStatus : order?.status === "PREPARING" ? "CONFIRMED" : order?.status;
   const progressIndex = workflow.findIndex(({ status }) => status === progressStatus);
   const isCancelled = order?.status === "CANCELLED";
   const isDeliveryFailed = order?.status === "DELIVERY_FAILED";

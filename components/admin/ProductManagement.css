@@ -50,8 +50,11 @@
 .Ika-product-admin-image { width: 43px; height: 43px; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border: 1px solid #ece9e2; border-radius: 5px; color: #6f8586; background: #f3f5f1; }
 .Ika-product-admin-image img { width: 100%; height: 100%; object-fit: cover; }
 .Ika-product-admin-image > span { font-size: 15px; }
-.Ika-product-admin-image.is-card { width: 100%; height: 178px; border: 0; border-radius: 7px 7px 0 0; }
-.Ika-product-admin-image.is-detail { width: 100%; height: 240px; border-radius: 7px; }
+.Ika-product-admin-image.is-card { position: relative; width: 100%; height: auto; min-height: 0; aspect-ratio: 1 / 1; border: 0; border-radius: 7px 7px 0 0; background: #f1f3ef; }
+.Ika-product-admin-image.is-card img { position: absolute; inset: 0; object-fit: cover; object-position: center; transition: transform 240ms ease; }
+.Ika-product-card-open:hover .Ika-product-admin-image.is-card img { transform: scale(1.025); }
+.Ika-product-admin-image.is-detail { position: relative; width: 100%; height: auto; min-height: 0; aspect-ratio: 1 / 1; border-radius: 7px; background: #f1f3ef; }
+.Ika-product-admin-image.is-detail img { position: absolute; inset: 0; box-sizing: border-box; padding: 12px; object-fit: contain; }
 .Ika-product-category-text { display: block; max-width: 170px; overflow: hidden; color: #607176; text-overflow: ellipsis; white-space: nowrap; }
 .Ika-product-list-price { color: #17373d; font-size: 11px; font-weight: 800; white-space: nowrap; }
 .Ika-product-list td del { margin-top: 3px; display: block; color: #9aa4a5; font-size: 9px; }
@@ -82,6 +85,39 @@
 .Ika-product-card-price del { color: #98a1a1; font-size: 10px; }
 .Ika-product-card-price > span { margin-left: auto; color: #a45431; font-size: 10px; font-weight: 800; }
 .Ika-product-card-footer { padding-top: 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #f0efeb; color: #849094; font-size: 9px; }
+.Ika-product-admin-card.is-loading { pointer-events: none; }
+.Ika-product-loading-image { display: block; width: 100%; aspect-ratio: 1 / 1; background: linear-gradient(100deg, #eceee9 30%, #f6f7f3 46%, #eceee9 62%); background-size: 220% 100%; animation: Ika-product-skeleton-shimmer 1.6s ease-in-out infinite; }
+.Ika-product-loading-copy { display: grid; gap: 8px; }
+.Ika-product-loading-copy span, .Ika-product-loading-price, .Ika-product-loading-meta, .Ika-product-loading-actions,
+.Ika-product-loading-table-head span, .Ika-product-loading-table-row span { display: block; height: 10px; border-radius: 4px; background: linear-gradient(100deg, #eceee9 30%, #f6f7f3 46%, #eceee9 62%); background-size: 220% 100%; animation: Ika-product-skeleton-shimmer 1.6s ease-in-out infinite; }
+.Ika-product-loading-copy .is-category { width: 32%; height: 8px; }
+.Ika-product-loading-copy .is-title { width: 61%; height: 15px; }
+.Ika-product-loading-copy .is-slug { width: 43%; height: 8px; }
+.Ika-product-loading-price { width: 36%; height: 16px; }
+.Ika-product-card-footer .Ika-product-loading-meta { width: 48px; height: 9px; }
+.Ika-product-card-footer .Ika-product-loading-actions { width: 68px; height: 25px; }
+.Ika-product-results-loading .Ika-product-admin-card { animation: Ika-product-skeleton-enter 180ms ease-out both; }
+.Ika-product-results-loading .Ika-product-admin-card:nth-child(2n) .Ika-product-loading-image,
+.Ika-product-results-loading .Ika-product-admin-card:nth-child(2n) .Ika-product-loading-copy span,
+.Ika-product-results-loading .Ika-product-admin-card:nth-child(2n) .Ika-product-loading-price { animation-delay: 80ms; }
+.Ika-product-loading-table-head, .Ika-product-loading-table-row { min-width: 710px; min-height: 59px; padding: 0 14px; display: grid; grid-template-columns: 2fr 1.1fr .8fr .9fr; align-items: center; gap: 14px; }
+.Ika-product-loading-table-head { background: #fbfaf7; }
+.Ika-product-loading-table-row { border-top: 1px solid #f0efeb; }
+.Ika-product-loading-table-head span { width: 56%; height: 9px; }
+.Ika-product-loading-table-row span { width: 52%; }
+.Ika-product-loading-table-row .is-product { width: 75%; height: 36px; }
+@keyframes Ika-product-skeleton-shimmer { to { background-position: -220% 0; } }
+@keyframes Ika-product-skeleton-enter { from { opacity: .65; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .Ika-product-loading-image,
+  .Ika-product-loading-copy span,
+  .Ika-product-loading-price,
+  .Ika-product-loading-meta,
+  .Ika-product-loading-actions,
+  .Ika-product-loading-table-head span,
+  .Ika-product-loading-table-row span,
+  .Ika-product-results-loading .Ika-product-admin-card { animation: none; }
+}
 
 .Ika-product-pagination { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; color: #718084; font-size: 10px; }
 .Ika-product-pagination a { min-width: 31px; height: 31px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #e8e5de; border-radius: 4px; color: #476064; background: #fff; font-size: 10px; font-weight: 700; text-decoration: none; }
@@ -236,7 +272,6 @@
   .Ika-product-category-filter { width: 100%; }
   .Ika-product-toolbar-meta { width: 100%; justify-content: space-between; }
   .Ika-product-card-grid { grid-template-columns: 1fr; }
-  .Ika-product-admin-image.is-card { height: 210px; }
   .Ika-product-list { min-width: 710px; }
   .Ika-product-list th, .Ika-product-list td { padding: 9px; }
   .Ika-product-list td:nth-child(2) { display: none; }

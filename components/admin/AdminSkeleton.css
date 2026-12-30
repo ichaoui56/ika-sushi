@@ -1,0 +1,135 @@
+.Ika-admin-skeleton {
+  --skeleton-base: #e8e9e5;
+  --skeleton-highlight: #f5f5f2;
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  color: var(--admin-ink, #143139);
+  animation: Ika-admin-skeleton-enter 180ms ease-out both;
+}
+
+.Ika-admin-skeleton-block {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--skeleton-base);
+}
+
+.Ika-admin-skeleton-block::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--skeleton-highlight), transparent);
+  content: "";
+  animation: Ika-admin-skeleton-shimmer 1.7s ease-in-out infinite;
+  transform: translateX(-100%);
+}
+
+.Ika-admin-skeleton-title { display: grid; justify-items: start; gap: 10px; }
+.Ika-admin-skeleton-title .is-eyebrow { width: 152px; height: 9px; }
+.Ika-admin-skeleton-title .is-heading { width: min(290px, 62%); height: 31px; border-radius: 4px; }
+.Ika-admin-skeleton-title .is-description { width: min(440px, 82%); height: 13px; }
+.Ika-admin-skeleton-title.is-compact { margin-bottom: 6px; }
+.Ika-admin-skeleton-title.is-compact .is-heading { height: 27px; }
+
+.Ika-admin-skeleton-welcome { position: relative; display: grid; justify-items: start; gap: 10px; min-height: 106px; }
+.Ika-admin-skeleton-welcome .is-date { width: 180px; height: 12px; }
+.Ika-admin-skeleton-welcome .is-welcome { width: min(330px, 58%); height: 34px; }
+.Ika-admin-skeleton-welcome .is-description { width: min(380px, 75%); height: 13px; }
+.Ika-admin-skeleton-welcome .is-action { position: absolute; top: 10px; right: 0; width: 150px; height: 40px; border-radius: 5px; }
+
+.Ika-admin-skeleton-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.Ika-admin-skeleton-stats .is-stat { display: grid; gap: 13px; min-height: 112px; padding: 17px; border: 1px solid var(--admin-line, #ebe8e1); border-radius: 7px; background: #fff; }
+.Ika-admin-skeleton-stats .is-short { width: 56%; height: 10px; }
+.Ika-admin-skeleton-stats .is-value { width: 42%; height: 23px; }
+.Ika-admin-skeleton-split { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .9fr); gap: 18px; }
+.Ika-admin-skeleton .is-panel, .Ika-admin-skeleton-panel { min-width: 0; padding: 20px; border: 1px solid var(--admin-line, #ebe8e1); border-radius: 7px; background: #fff; }
+.Ika-admin-skeleton .is-panel-title { width: min(220px, 65%); height: 19px; margin-bottom: 9px; }
+.Ika-admin-skeleton .is-panel-copy { width: min(270px, 75%); height: 11px; }
+.Ika-admin-skeleton .is-chart-area { height: 230px; margin-top: 20px; border-radius: 5px; background: repeating-linear-gradient(to bottom, #f3f3f0 0 1px, transparent 1px 48px); }
+.Ika-admin-skeleton .is-activity-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0efec; }
+.Ika-admin-skeleton .is-avatar { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; }
+.Ika-admin-skeleton .is-activity-copy { display: grid; gap: 7px; width: 75%; height: 32px; }
+.Ika-admin-skeleton-table { overflow: hidden; border: 1px solid var(--admin-line, #ebe8e1); border-radius: 6px; background: #fff; }
+.Ika-admin-skeleton-table .is-table-head, .Ika-admin-skeleton-table .is-table-row { display: grid; grid-template-columns: repeat(var(--skeleton-columns, 5), minmax(50px, 1fr)); align-items: center; gap: 16px; min-height: 53px; padding: 0 16px; }
+.Ika-admin-skeleton-table .is-table-head { background: #f6f6f3; }
+.Ika-admin-skeleton-table .is-table-head .Ika-admin-skeleton-block { width: 68%; height: 10px; }
+.Ika-admin-skeleton-table .is-table-row { border-top: 1px solid #f0efec; }
+.Ika-admin-skeleton-table .is-table-row .Ika-admin-skeleton-block { width: 56%; height: 11px; }
+.Ika-admin-skeleton-table .is-table-row .is-cell-primary { width: 78%; }
+.Ika-admin-skeleton-table .is-pagination { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 16px; border-top: 1px solid #f0efec; }
+.Ika-admin-skeleton-table .is-pagination .Ika-admin-skeleton-block { width: 28px; height: 27px; border-radius: 4px; }
+.Ika-admin-skeleton-toolbar { display: flex; align-items: center; gap: 12px; }
+.Ika-admin-skeleton-toolbar .is-search { flex: 1; max-width: 480px; height: 42px; }
+.Ika-admin-skeleton-toolbar .is-filter { width: 170px; height: 42px; }
+.Ika-admin-skeleton-toolbar .is-action { width: 136px; height: 42px; margin-left: auto; }
+.Ika-admin-skeleton-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.Ika-admin-skeleton-cards .is-card { overflow: hidden; min-width: 0; border: 1px solid var(--admin-line, #ebe8e1); border-radius: 7px; background: #fff; }
+.Ika-admin-skeleton-cards .is-image { width: 100%; aspect-ratio: 1 / 1; border-radius: 0; }
+.Ika-admin-skeleton-cards .is-card-copy { display: grid; gap: 10px; padding: 16px 16px 11px; }
+.Ika-admin-skeleton-cards .is-title { width: 65%; height: 17px; }
+.Ika-admin-skeleton-cards .is-copy { width: 88%; height: 11px; }
+.Ika-admin-skeleton-cards .is-copy.is-short { width: 54%; }
+.Ika-admin-skeleton-cards .is-card-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 16px; }
+.Ika-admin-skeleton-cards .is-chip { width: 72px; height: 22px; border-radius: 12px; }
+.Ika-admin-skeleton-cards .is-actions { width: 70px; height: 28px; }
+.Ika-admin-skeleton-cards.is-category .is-card { min-height: 150px; }
+.Ika-admin-skeleton-cards.is-category .is-card-copy { padding-top: 20px; }
+.Ika-admin-skeleton-cards.is-location .is-card { min-height: 165px; }
+.Ika-admin-skeleton-cards.is-employee .is-card { display: grid; grid-template-columns: 44px 1fr; align-items: start; gap: 0 12px; padding: 18px; }
+.Ika-admin-skeleton-cards.is-employee .is-avatar { grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; }
+.Ika-admin-skeleton-cards.is-employee .is-card-copy { padding: 2px 0; }
+.Ika-admin-skeleton-cards.is-employee .is-card-foot { grid-column: 2; padding: 5px 0 0; }
+.Ika-admin-skeleton-cards.is-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.Ika-admin-skeleton-date { width: 225px; height: 36px; }
+.Ika-admin-skeleton-panel .is-chart-area { height: 250px; }
+.Ika-admin-skeleton-panel .Ika-admin-skeleton-table { margin-top: 18px; }
+.Ika-admin-skeleton-panel .Ika-admin-skeleton-table .is-table-head, .Ika-admin-skeleton-panel .Ika-admin-skeleton-table .is-table-row { grid-template-columns: repeat(6, minmax(80px, 1fr)); }
+.Ika-admin-skeleton-order-summary .Ika-admin-skeleton-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.Ika-admin-skeleton-order-summary .is-stat { min-height: 80px; }
+.Ika-admin-skeleton .is-summary-row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #f0efec; }
+.Ika-admin-skeleton .is-summary-row .Ika-admin-skeleton-block { width: 35%; height: 11px; }
+.Ika-admin-skeleton .is-summary-row .Ika-admin-skeleton-block:last-child { width: 20%; }
+.Ika-admin-skeleton-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.Ika-admin-skeleton-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+.Ika-admin-skeleton-fields .is-field { display: grid; align-content: start; gap: 8px; }
+.Ika-admin-skeleton-fields .is-label { width: 38%; height: 10px; }
+.Ika-admin-skeleton-fields .is-input { width: 100%; height: 41px; border: 1px solid #e8e9e5; border-radius: 5px; }
+.Ika-admin-skeleton-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding: 22px; border: 1px solid var(--admin-line, #ebe8e1); border-radius: 7px; background: #fff; }
+.Ika-admin-skeleton-editor .is-upload { grid-row: span 2; width: 100%; min-height: 250px; border: 1px dashed #d9dcd7; border-radius: 6px; }
+.Ika-admin-skeleton-editor .Ika-admin-skeleton-fields { align-content: start; }
+.Ika-admin-skeleton-editor .is-form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; }
+.Ika-admin-skeleton-editor .is-form-actions .Ika-admin-skeleton-block { width: 112px; height: 40px; border-radius: 5px; }
+.Ika-admin-skeleton-editor .is-form-actions .is-submit { width: 144px; background: #dce5df; }
+.Ika-admin-skeleton-editor.is-employee-form, .Ika-admin-skeleton-editor.is-category-form, .Ika-admin-skeleton-editor.is-location-form { grid-template-columns: minmax(0, 1fr); }
+.Ika-admin-skeleton-editor.is-employee-form .Ika-admin-skeleton-fields, .Ika-admin-skeleton-editor.is-category-form .Ika-admin-skeleton-fields, .Ika-admin-skeleton-editor.is-location-form .Ika-admin-skeleton-fields { max-width: 760px; }
+
+@keyframes Ika-admin-skeleton-shimmer { to { transform: translateX(100%); } }
+@keyframes Ika-admin-skeleton-enter { from { opacity: .7; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 900px) {
+  .Ika-admin-skeleton-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .Ika-admin-skeleton-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .Ika-admin-skeleton-split { grid-template-columns: minmax(0, 1fr); }
+  .Ika-admin-skeleton-settings { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .Ika-admin-skeleton { gap: 16px; }
+  .Ika-admin-skeleton-stats, .Ika-admin-skeleton-order-summary .Ika-admin-skeleton-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .Ika-admin-skeleton-stats .is-stat { min-height: 92px; padding: 12px; }
+  .Ika-admin-skeleton-cards, .Ika-admin-skeleton-cards.is-hero { grid-template-columns: minmax(0, 1fr); }
+  .Ika-admin-skeleton-toolbar { flex-wrap: wrap; }
+  .Ika-admin-skeleton-toolbar .is-search { flex-basis: 100%; max-width: none; }
+  .Ika-admin-skeleton-toolbar .is-filter { flex: 1; width: auto; }
+  .Ika-admin-skeleton-toolbar .is-action { width: 110px; }
+  .Ika-admin-skeleton-fields { grid-template-columns: minmax(0, 1fr); }
+  .Ika-admin-skeleton-editor { grid-template-columns: minmax(0, 1fr); padding: 15px; }
+  .Ika-admin-skeleton-editor .is-upload { grid-row: auto; min-height: 170px; }
+  .Ika-admin-skeleton-table { overflow-x: auto; }
+  .Ika-admin-skeleton-table .is-table-head, .Ika-admin-skeleton-table .is-table-row { min-width: 580px; }
+  .Ika-admin-skeleton .is-panel { padding: 15px; }
+  .Ika-admin-skeleton-welcome { min-height: 112px; }
+  .Ika-admin-skeleton-welcome .is-action { position: static; width: 120px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .Ika-admin-skeleton, .Ika-admin-skeleton-block::after { animation: none; }
+}

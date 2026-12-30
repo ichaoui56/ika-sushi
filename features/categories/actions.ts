@@ -1,7 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "../../lib/prisma";
+import { CACHE_TAGS } from "../../lib/cache-tags";
 import { requirePermission } from "../../lib/auth/permissions";
 import { deleteImage, parsePinataImageUrl } from "../../lib/pinata/client";
 import { localImageUrlForCid } from "../../lib/image-url";
@@ -34,6 +35,7 @@ export async function createCategory(input: unknown) {
   revalidatePath("/admin/categories");
   revalidatePath("/food-menu");
   revalidatePath("/");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Category created." };
 }
 
@@ -56,6 +58,7 @@ export async function updateCategory(input: unknown) {
   revalidatePath("/admin/categories");
   revalidatePath("/food-menu");
   revalidatePath("/");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Category updated." };
 }
 
@@ -75,6 +78,7 @@ export async function deleteCategory(categoryId: string) {
   revalidatePath("/admin/categories");
   revalidatePath("/food-menu");
   revalidatePath("/");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Category deleted." };
 }
 
@@ -93,5 +97,6 @@ export async function attachCategoryImage(categoryId: string, imageUrl: string) 
 
   revalidatePath("/admin/categories");
   revalidatePath("/food-menu");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Category image uploaded." };
 }

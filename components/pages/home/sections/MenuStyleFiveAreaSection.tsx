@@ -18,7 +18,7 @@ export default function MenuStyleFiveAreaSection({ products }: { products: Catal
     >
       {promotions.map((product) => (
         <li className="Ika-pick-item" key={`${isDuplicate ? "loop" : "featured"}-${product.id}`}>
-          <ProductCard product={product} className="Ika-pick-card" cartLabel={translate("Order now", locale)} />
+          <ProductCard product={product} className="Ika-pick-card" cartLabel={translate("Order now", locale)} openDetailsOnCardClick />
         </li>
       ))}
     </ul>

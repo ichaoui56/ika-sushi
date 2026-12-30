@@ -1,6 +1,8 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
+import { CACHE_TAGS } from "./cache-tags";
 import { defaultOpeningHours, openingHoursSchema, type OpeningHours } from "../features/settings/schemas";
 
 const timezone = "Africa/Casablanca";
@@ -8,13 +10,19 @@ const weekdayKeys = ["sunday", "monday", "tuesday", "wednesday", "thursday", "fr
 
 export async function getPublicOpeningHours(): Promise<OpeningHours> {
   try {
-    const setting = await prisma.storeSetting.findUnique({ where: { key: "openingHours" }, select: { value: true } });
+    const setting = await getCachedOpeningHours();
     const parsed = openingHoursSchema.safeParse(setting?.value);
     return parsed.success ? parsed.data : defaultOpeningHours;
   } catch {
     return defaultOpeningHours;
   }
 }
+
+const getCachedOpeningHours = unstable_cache(
+  () => prisma.storeSetting.findUnique({ where: { key: "openingHours" }, select: { value: true } }),
+  ["public-opening-hours"],
+  { revalidate: 60, tags: [CACHE_TAGS.openingHours] },
+);
 
 export async function isStoreOpenNow(now = new Date()) {
   const schedule = await getPublicOpeningHours();

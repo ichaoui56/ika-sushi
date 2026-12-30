@@ -46,10 +46,23 @@ export async function getAdminProducts({
     } : {}),
     ...(categoryId ? { categories: { some: { categoryId } } } : {}),
   };
-  const total = await prisma.product.count({ where });
+  const requestedPage = Math.max(1, Math.floor(page));
+  const [total, firstPageProducts] = await Promise.all([
+    prisma.product.count({ where }),
+    prisma.product.findMany({
+      where,
+      skip: (requestedPage - 1) * pageSize,
+      take: pageSize,
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+      include: {
+        categories: { include: { category: true } },
+        images: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
+      },
+    }),
+  ]);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
-  const currentPage = Math.min(Math.max(1, Math.floor(page)), pageCount);
-  const products = await prisma.product.findMany({
+  const currentPage = Math.min(requestedPage, pageCount);
+  const products = currentPage === requestedPage ? firstPageProducts : await prisma.product.findMany({
     where,
     skip: (currentPage - 1) * pageSize,
     take: pageSize,

@@ -1,7 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "../../lib/prisma";
+import { CACHE_TAGS } from "../../lib/cache-tags";
 import { requirePermission } from "../../lib/auth/permissions";
 import { deleteImage, parsePinataImageUrl } from "../../lib/pinata/client";
 import { localImageUrlForCid } from "../../lib/image-url";
@@ -41,6 +42,7 @@ export async function createHeroSlide(input: unknown) {
 
   revalidatePath("/admin/hero");
   revalidatePath("/");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Hero slide created." };
 }
 
@@ -83,6 +85,7 @@ export async function updateHeroSlide(input: unknown) {
   if (imageChanged && existing.imageCid) await deleteImage(existing.imageCid).catch(() => undefined);
   revalidatePath("/admin/hero");
   revalidatePath("/");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Hero slide updated." };
 }
 
@@ -94,5 +97,6 @@ export async function deleteHeroSlide(slideId: string) {
   if (slide.imageCid) await deleteImage(slide.imageCid).catch(() => undefined);
   revalidatePath("/admin/hero");
   revalidatePath("/");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Hero slide deleted." };
 }

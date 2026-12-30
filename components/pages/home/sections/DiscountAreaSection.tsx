@@ -48,7 +48,7 @@ export default function DiscountAreaSection({ products }: { products: CatalogPro
 
           <div className="col-lg-6 offset-lg-1">
             <div className={styles.products}>
-              {products.slice(0, 2).map((product) => <ProductCard key={product.id} product={product} />)}
+              {products.slice(0, 2).map((product) => <ProductCard key={product.id} product={product} openDetailsOnCardClick />)}
             </div>
           </div>
         </div>

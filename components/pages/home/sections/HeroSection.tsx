@@ -1,13 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useLocale } from "../../../i18n/LocaleProvider";
-import { translate } from "../../../i18n/translations";
-import { getHeroSlideText, type HeroSlideTranslations } from "../../../../features/hero/translations";
+import { Bebas_Neue } from "next/font/google";
+import type { HeroSlideTranslations } from "../../../../features/hero/translations";
 import type { ProductTranslations } from "../../../../features/products/translations";
 import { toLocalImageUrl } from "../../../../lib/image-url";
-import { formatProductPrice, getProductName } from "../../../store/product-locale";
+import { LanguageSwitcher } from "../../../i18n/LocaleProvider";
+import { useStore } from "../../../store/StoreProvider";
+import "./hero.css";
+
+const display = Bebas_Neue({ weight: "400", subsets: ["latin"] });
 
 export interface HeroSlideContent {
   id: string;
@@ -32,98 +36,99 @@ export interface HeroSlideContent {
 }
 
 export default function HeroSection({ slides = [] }: { slides?: HeroSlideContent[] }) {
-  const { locale } = useLocale();
-  if (!slides.length) return null;
+  const [index, setIndex] = useState(0);
+  const { cartCount } = useStore();
+  const slide = slides[index] ?? slides[0];
+  const image = toLocalImageUrl(slide?.image || "/assets/img/ika-sushi-hero.jpg");
 
   return (
-    <section className="ika-hero" aria-label={translate("IKA Sushi", locale)}>
-      <div className="ika-hero-decoration" aria-hidden="true">
-        <span className="ika-hero-branch ika-hero-branch-left" />
-        <span className="ika-hero-branch ika-hero-branch-right" />
-        <span className="ika-hero-petal ika-hero-petal-one" />
-        <span className="ika-hero-petal ika-hero-petal-two" />
-        <span className="ika-hero-petal ika-hero-petal-three" />
-        <span className="ika-hero-petal ika-hero-petal-four" />
-      </div>
-
-      <div className="banner-fade ika-hero-carousel">
-        <div className="swiper-wrapper">
-          {slides.map((slide, index) => {
-            const translatedTitle = getHeroSlideText(slide.translations, locale, "title");
-            const translatedSubtitle = getHeroSlideText(slide.translations, locale, "subtitle");
-            const subtitleParts = translatedSubtitle?.split("·");
-            const eyebrow = subtitleParts?.[0]?.trim() || translate(slide.eyebrow, locale);
-            const badgeLine = subtitleParts?.[1]?.trim() || translate(slide.badgeLine, locale);
-            const title = translatedTitle || translate(slide.titleLineOne, locale);
-            const description = getHeroSlideText(slide.translations, locale, "description") || translate(slide.description, locale);
-            const ctaText = getHeroSlideText(slide.translations, locale, "ctaText") || translate(slide.ctaText, locale);
-
-            return (
-              <div className={`swiper-slide ika-hero-slide ika-hero-slide-${slide.id}`} key={slide.id}>
-                <div className="container ika-hero-layout">
-                  <div className="ika-hero-copy">
-                    <div className="ika-hero-badge">
-                      <span>
-                        <span>{eyebrow}</span>
-                        <strong>{badgeLine}</strong>
-                      </span>
-                    </div>
-
-                    <h1 className="ika-hero-title">
-                      <span>{title}</span>
-                      <span className="ika-hero-title-accent">{translate(slide.titleLineTwo, locale)}</span>
-                    </h1>
-
-                    <p className="ika-hero-description">{description}</p>
-                    {slide.associatedProduct && <p className="ika-hero-associated-product"><span>{translate("Featured product", locale)}</span><strong>{getProductName(slide.associatedProduct, locale)}</strong><span>{formatProductPrice(slide.associatedProduct.price, slide.associatedProduct.currency, locale)}</span></p>}
-
-                    <Link className="ika-hero-cta" href={slide.ctaDestination}>
-                      <span>{ctaText}</span>
-                      <span className="ika-hero-cta-arrow" aria-hidden="true">
-                        <i className="fas fa-arrow-right" />
-                      </span>
-                    </Link>
-                  </div>
-
-                  <div className="ika-hero-visual">
-                    <span className="ika-hero-plate-glow" aria-hidden="true" />
-                    <div className="ika-hero-photo-frame">
-                      <Image
-                        className="ika-hero-photo"
-                        src={toLocalImageUrl(slide.image)}
-                        alt={translatedTitle || slide.imageAlt}
-                        fill
-                        priority={index === 0}
-                        unoptimized={toLocalImageUrl(slide.image).startsWith("/api/images/")}
-                        sizes="(max-width: 767px) 48vw, (max-width: 1199px) 50vw, 55vw"
-                        style={{ objectPosition: slide.imagePosition }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="swiper-pagination ika-hero-pagination" />
-        <div dir="ltr" className="swiper-nav-left ika-hero-controls">
+    <>
+      <div className="ikh-mobile-topbar">
+        <Link className="ikh-mobile-brand" href="/" aria-label="IKA Sushi home">
+          <Image src="/logo.png" alt="IKA Sushi" width="120" height="120" priority />
+        </Link>
+        <div className="ikh-mobile-top-actions">
+          {/* <div className="ikh-mobile-location">
+            <LanguageSwitcher />
+          </div> */}
           <button
-            className="swiper-button-prev"
             type="button"
-            aria-label={translate("Previous hero slide", locale)}
+            className="ikh-mobile-cart"
+            aria-label={`Ouvrir le panier, ${cartCount} ${cartCount === 1 ? "article" : "articles"}`}
+            aria-haspopup="dialog"
+            onClick={() => window.dispatchEvent(new Event("Ika:open-cart-drawer"))}
           >
-            <i className="fas fa-chevron-left" aria-hidden="true" />
+            <i className="fas fa-shopping-bag" aria-hidden="true" />
+            {cartCount > 0 && <span className="ikh-mobile-cart-count" key={cartCount} aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
           </button>
           <button
-            className="swiper-button-next"
             type="button"
-            aria-label={translate("Next hero slide", locale)}
+            className="ikh-mobile-menu"
+            aria-label="Ouvrir le menu"
+            onClick={() => window.dispatchEvent(new Event("Ika:open-navigation-panel"))}
           >
-            <i className="fas fa-chevron-right" aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
           </button>
         </div>
       </div>
-    </section>
+
+      <section className="ikh" aria-labelledby="ikh-title">
+        <Image className="ikh-bg" src="/hero-bg.png" alt="" fill priority sizes="100vw" />
+        <Image className="ikh-mobile-bg" src="/mobile-bg.png" alt="" fill priority sizes="100vw" />
+        <Image className="ikh-brand-logo" src="/logo.png" alt="IKA Sushi" width="180" height="180" priority />
+        <div className="ikh-layout">
+          <div className="ikh-card">
+            <div className="ikh-card-inner">
+              <Image
+                key={image}
+                className="ikh-photo"
+                src={image}
+                alt={slide?.imageAlt || "Sushi IKA"}
+                fill
+                priority
+                unoptimized={image.startsWith("/api/images/")}
+                sizes="(max-width: 767px) 50vw, 450px"
+                style={{ objectPosition: slide?.imagePosition || "center" }}
+              />
+              <Link className="ikh-btn ikh-menu" href="#ikh-next">Voir la carte</Link>
+            </div>
+          </div>
+
+          <div className="ikh-title">
+            <p className="ikh-eyebrow">IKA SUSHI</p>
+            <h1 id="ikh-title" className={display.className}>IKA<br />SUSHI</h1>
+            <p className="ikh-tagline">Une expérience culinaire unique.</p>
+          </div>
+
+          <div className="ikh-actions">
+            <div className="ikh-action-row">
+              <Link className="ikh-btn ikh-primary" href="/#ikh-next">Commander <span aria-hidden="true">→</span></Link>
+              <Link className="ikh-btn" href="/orders"><span className="ikh-desktop-action">Suivre votre commande</span><span className="ikh-mobile-action">Réserver une table</span></Link>
+            </div>
+            {/* <div className="ikh-language"><LanguageSwitcher /></div> */}
+          </div>
+        </div>
+
+        <div className="ikh-mobile-footer">
+          <span>Livraison offerte</span>
+          <strong>Ouvert · 11:30–00:40</strong>
+          <p><b>★</b> 4.9 sur Google · plus de 1 700 avis</p>
+        </div>
+
+        {slides.length > 1 && (
+          <div className="ikh-dots">
+            {slides.map((item, i) => (
+              <button key={item.id} type="button" aria-label={`Photo ${i + 1}`} aria-current={i === index} onClick={() => setIndex(i)} />
+            ))}
+          </div>
+        )}
+      </section>
+      <a className="ikh-phone" href="tel:+212632933941" aria-label="Appeler IKA Sushi">
+        <i className="fas fa-phone" aria-hidden="true" />
+      </a>
+      <div id="ikh-next" />
+    </>
   );
 }

@@ -388,7 +388,7 @@ export default function ProductEditor({
           <div><span>PRODUCT CONTENT</span><strong>Product text</strong></div>
           <p>Write the product details for each storefront language.</p>
         </div>
-        <div className="Ika-product-language-tabs" role="tablist" aria-label="Product language">
+        {/* <div className="Ika-product-language-tabs" role="tablist" aria-label="Product language">
           {locales.map((locale) => (
             <button
               key={locale.id}
@@ -402,7 +402,7 @@ export default function ProductEditor({
               <span className="Ika-product-language-name">{locale.label}<small>{locale.caption}</small></span>
             </button>
           ))}
-        </div>
+        </div> */}
         <div className="Ika-product-editor-fields" lang={activeLocale} dir={activeLocale === "ar" ? "rtl" : "ltr"}>
           <label className="Ika-product-editor-wide">
             {contentCopy[activeLocale].name} {activeLocale === "fr" && <span className="Ika-product-required">{contentCopy[activeLocale].requiredFallback}</span>}

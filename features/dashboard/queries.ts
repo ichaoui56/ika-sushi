@@ -1,5 +1,5 @@
 import "server-only";
-import { OrderStatus, UserRole } from "@prisma/client";
+import { UserRole } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { requirePermission } from "../../lib/auth/permissions";
 
@@ -10,18 +10,37 @@ export async function getDashboardSummary() {
   const chartStart = new Date(startOfDay);
   chartStart.setDate(chartStart.getDate() - 13);
 
-  const [totalOrders, todayOrders, pendingOrders, completedOrders, cancelledOrders, revenue, todayRevenue, customers, products, promotionalProducts, bestSellers, activeDeliveryZones, revenueByDay, recentOrders, recentCustomers, recentProducts] = await Promise.all([
-    prisma.order.count(),
-    prisma.order.count({ where: { createdAt: { gte: startOfDay } } }),
-    prisma.order.count({ where: { status: OrderStatus.PENDING } }),
-    prisma.order.count({ where: { status: OrderStatus.DELIVERED } }),
-    prisma.order.count({ where: { status: OrderStatus.CANCELLED } }),
-    prisma.order.aggregate({ where: { status: OrderStatus.DELIVERED }, _sum: { totalMinor: true } }),
-    prisma.order.aggregate({ where: { status: OrderStatus.DELIVERED, createdAt: { gte: startOfDay } }, _sum: { totalMinor: true } }),
-    prisma.user.count({ where: { role: UserRole.CUSTOMER } }),
-    prisma.product.count({ where: { isAvailable: true } }),
-    prisma.product.count({ where: { isOnPromotion: true, isAvailable: true } }),
-    prisma.product.count({ where: { isFeaturedBestSeller: true, isAvailable: true } }),
+  const [orderStatsRows, catalogStatsRows, activeDeliveryZones, revenueByDay, recentOrders, recentCustomers, recentProducts] = await Promise.all([
+    prisma.$queryRaw<Array<{
+      totalOrders: number | bigint;
+      todayOrders: number | bigint;
+      pendingOrders: number | bigint;
+      completedOrders: number | bigint;
+      cancelledOrders: number | bigint;
+      revenueMinor: number | bigint;
+      todayRevenueMinor: number | bigint;
+    }>>`
+      SELECT COUNT(*) AS totalOrders,
+        SUM(CASE WHEN \`createdAt\` >= ${startOfDay} THEN 1 ELSE 0 END) AS todayOrders,
+        SUM(CASE WHEN \`status\` = 'PENDING' THEN 1 ELSE 0 END) AS pendingOrders,
+        SUM(CASE WHEN \`status\` = 'DELIVERED' THEN 1 ELSE 0 END) AS completedOrders,
+        SUM(CASE WHEN \`status\` = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelledOrders,
+        COALESCE(SUM(CASE WHEN \`status\` = 'DELIVERED' THEN \`totalMinor\` ELSE 0 END), 0) AS revenueMinor,
+        COALESCE(SUM(CASE WHEN \`status\` = 'DELIVERED' AND \`createdAt\` >= ${startOfDay} THEN \`totalMinor\` ELSE 0 END), 0) AS todayRevenueMinor
+      FROM \`Order\`
+    `,
+    prisma.$queryRaw<Array<{
+      customers: number | bigint;
+      products: number | bigint;
+      promotionalProducts: number | bigint;
+      bestSellers: number | bigint;
+    }>>`
+      SELECT (SELECT COUNT(*) FROM \`User\` WHERE \`role\` = 'CUSTOMER') AS customers,
+        SUM(CASE WHEN \`isAvailable\` = 1 THEN 1 ELSE 0 END) AS products,
+        SUM(CASE WHEN \`isOnPromotion\` = 1 AND \`isAvailable\` = 1 THEN 1 ELSE 0 END) AS promotionalProducts,
+        SUM(CASE WHEN \`isFeaturedBestSeller\` = 1 AND \`isAvailable\` = 1 THEN 1 ELSE 0 END) AS bestSellers
+      FROM \`Product\`
+    `,
     prisma.location.findMany({
       where: {
         isActive: true,
@@ -30,11 +49,11 @@ export async function getDashboardSummary() {
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     }),
     prisma.$queryRaw<Array<{ day: Date; totalMinor: number | bigint }>>`
-      SELECT date_trunc('day', "createdAt") AS day,
-        COALESCE(SUM("totalMinor"), 0)::bigint AS "totalMinor"
-      FROM "Order"
-      WHERE "status" = 'DELIVERED' AND "createdAt" >= ${chartStart}
-      GROUP BY date_trunc('day', "createdAt")
+      SELECT DATE(\`createdAt\`) AS day,
+        COALESCE(SUM(\`totalMinor\`), 0) AS totalMinor
+      FROM \`Order\`
+      WHERE \`status\` = 'DELIVERED' AND \`createdAt\` >= ${chartStart}
+      GROUP BY DATE(\`createdAt\`)
       ORDER BY day ASC
     `,
     prisma.order.findMany({
@@ -55,6 +74,8 @@ export async function getDashboardSummary() {
     }),
   ]);
 
+  const orderStats = orderStatsRows[0];
+  const catalogStats = catalogStatsRows[0];
   const dailyRevenue = Array.from({ length: 14 }, (_, index) => {
     const date = new Date(chartStart);
     date.setDate(chartStart.getDate() + index);
@@ -94,17 +115,17 @@ export async function getDashboardSummary() {
   ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 5);
 
   return {
-    totalOrders,
-    todayOrders,
-    pendingOrders,
-    completedOrders,
-    cancelledOrders,
-    revenueMinor: revenue._sum.totalMinor ?? 0,
-    todayRevenueMinor: todayRevenue._sum.totalMinor ?? 0,
-    customers,
-    products,
-    promotionalProducts,
-    bestSellers,
+    totalOrders: Number(orderStats.totalOrders),
+    todayOrders: Number(orderStats.todayOrders),
+    pendingOrders: Number(orderStats.pendingOrders),
+    completedOrders: Number(orderStats.completedOrders),
+    cancelledOrders: Number(orderStats.cancelledOrders),
+    revenueMinor: Number(orderStats.revenueMinor),
+    todayRevenueMinor: Number(orderStats.todayRevenueMinor),
+    customers: Number(catalogStats.customers),
+    products: Number(catalogStats.products),
+    promotionalProducts: Number(catalogStats.promotionalProducts),
+    bestSellers: Number(catalogStats.bestSellers),
     activeLocations: activeDeliveryZones.length,
     activeDeliveryZones,
     dailyRevenue: dailyRevenue.slice(7),

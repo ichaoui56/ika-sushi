@@ -154,6 +154,32 @@
   color: #8a9690;
 }
 
+.Ika-orders-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: #76847e;
+  font-size: 11px;
+}
+
+.Ika-orders-pagination button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #dce5df;
+  border-radius: 4px;
+  color: #243f40;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.Ika-orders-pagination button:disabled {
+  color: #a4aea8;
+  cursor: not-allowed;
+}
+
 .Ika-orders-error {
   margin: 0;
   padding: 10px 12px;
@@ -161,6 +187,16 @@
   border-radius: 5px;
   color: #a33c2d;
   background: #fff7f5;
+  font-size: 12px;
+}
+
+.Ika-orders-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #d5e8dc;
+  border-radius: 5px;
+  color: #286349;
+  background: #f2f8f4;
   font-size: 12px;
 }
 
@@ -430,6 +466,37 @@
 .Ika-orders-status-pill.is-delivered { color: #35624e; border-color: #dce8e1; background: #f2f7f3; }
 .Ika-orders-status-pill.is-delivery-failed,
 .Ika-orders-status-pill.is-cancelled { color: #a33c2d; border-color: #f0d7d2; background: #fff7f5; }
+
+.Ika-orders-payment-status {
+  color: #71807a;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.Ika-orders-confirm-button,
+.Ika-orders-cancel-button {
+  min-height: 36px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #0a393e;
+  border-radius: 4px;
+  color: #fff;
+  background: #0a393e;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.Ika-orders-confirm-button:hover:not(:disabled) { background: #12565a; }
+.Ika-orders-confirm-button:disabled,
+.Ika-orders-cancel-button:disabled { opacity: .55; cursor: not-allowed; }
+.Ika-orders-cancel-button { border-color: #e7d6d1; color: #9a4033; background: #fff; }
+.Ika-orders-cancel-button:hover:not(:disabled) { background: #fff7f5; }
+.Ika-order-card > .Ika-orders-confirm-button { width: 100%; }
 
 .Ika-order-assignee {
   overflow: hidden;
@@ -863,11 +930,14 @@
 
 .Ika-orders-drawer-footer {
   padding: 14px 22px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   border-top: 1px solid #e6ece8;
   background: #fff;
 }
 
-.Ika-orders-drawer-footer .Ika-orders-status-control select { height: 40px; }
+.Ika-orders-drawer-footer .Ika-orders-confirm-button { flex: 1 1 180px; }
 
 @keyframes Ika-order-drawer-in {
   from { opacity: 0.75; transform: translateX(18px); }

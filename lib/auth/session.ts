@@ -1,8 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import { auth } from "../../auth";
 import { prisma } from "../prisma";
 
-export async function getCurrentUser() {
+export const getCurrentUser = cache(async function getCurrentUser() {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return null;
@@ -21,4 +22,4 @@ export async function getCurrentUser() {
     role: user.role,
     permissions: user.permissions.map(({ permission }) => permission),
   };
-}
+});

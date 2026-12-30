@@ -1,7 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "../../lib/prisma";
+import { CACHE_TAGS } from "../../lib/cache-tags";
 import { requirePermission } from "../../lib/auth/permissions";
 import { locationSchema, locationUpdateSchema } from "./schemas";
 import { makeLocationTranslations } from "./translations";
@@ -26,6 +27,7 @@ export async function createLocation(input: unknown) {
   });
   revalidatePath("/admin/locations");
   revalidatePath("/checkout");
+  revalidateTag(CACHE_TAGS.deliveryAreas);
   return { success: true, message: "Delivery area created." };
 }
 
@@ -48,6 +50,7 @@ export async function updateLocation(input: unknown) {
   });
   revalidatePath("/admin/locations");
   revalidatePath("/checkout");
+  revalidateTag(CACHE_TAGS.deliveryAreas);
   return { success: true, message: "Delivery area updated." };
 }
 
@@ -67,5 +70,6 @@ export async function deleteLocation(locationId: string) {
   await prisma.location.delete({ where: { id: locationId } });
   revalidatePath("/admin/locations");
   revalidatePath("/checkout");
+  revalidateTag(CACHE_TAGS.deliveryAreas);
   return { success: true, message: "Delivery area deleted." };
 }

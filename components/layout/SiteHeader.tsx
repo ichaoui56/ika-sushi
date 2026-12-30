@@ -8,10 +8,9 @@ import { LanguageSwitcher } from "../i18n/LocaleProvider";
 
 const links = [
   { label: "Home", href: "/" },
-  { label: "Menu", href: "/food-menu" },
-  { label: "Orders", href: "/orders" },
-  { label: "Track order", href: "/track-order" },
-  { label: "Contact us", href: "/contact" },
+  { label: "Menu", href: "#Ika-full-menu-title" },
+  { label: "Promotions", href: "/promotions" },
+  { label: "About us", href: "/about-us" },
 ];
 
 function CountBadge({
@@ -102,16 +101,34 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const updateScrolled = () => setScrolled(window.scrollY > 24);
+    let scrollIdleTimer: number | null = null;
+    const updateScrolled = () => {
+      setScrolled(window.scrollY > 24);
+      document.body.classList.add("Ika-is-scrolling");
+      if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = window.setTimeout(() => {
+        document.body.classList.remove("Ika-is-scrolling");
+      }, 160);
+    };
     updateScrolled();
     window.addEventListener("scroll", updateScrolled, { passive: true });
-    return () => window.removeEventListener("scroll", updateScrolled);
+    return () => {
+      window.removeEventListener("scroll", updateScrolled);
+      if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
+      document.body.classList.remove("Ika-is-scrolling");
+    };
   }, []);
 
   useEffect(() => {
     document.body.classList.toggle("Ika-menu-open", menuOpen);
     return () => document.body.classList.remove("Ika-menu-open");
   }, [menuOpen]);
+
+  useEffect(() => {
+    const openNavigationPanel = () => setMenuOpen(true);
+    window.addEventListener("Ika:open-navigation-panel", openNavigationPanel);
+    return () => window.removeEventListener("Ika:open-navigation-panel", openNavigationPanel);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -137,7 +154,8 @@ export function SiteHeader() {
         <div className="Ika-header-inner">
           <div className="Ika-header-primary">
             <Link className="Ika-brand" href="/" aria-label="IKA SUSHI home">
-              <img src="/logo.png" alt="IKA SUSHI" />
+              <img src="/logo.png" alt="IKA Sushi" width="120" height="120" />
+              <span aria-hidden="true">IKA <b>SUSHI</b></span>
             </Link>
             <nav className="Ika-desktop-nav" aria-label="Main navigation">
               {links.map((link) => {
@@ -158,7 +176,7 @@ export function SiteHeader() {
 
           <div className="Ika-header-controls">
             <div className="Ika-header-actions">
-              <LanguageSwitcher />
+              {/* <LanguageSwitcher /> */}
 
               <Link
                 className="Ika-icon-link"
@@ -179,7 +197,7 @@ export function SiteHeader() {
                 }}
               >
                 <i className="far fa-shopping-bag" aria-hidden="true" />
-                <CountBadge count={cartCount} />
+                <CountBadge count={cartCount} animateOnIncrease />
               </Link>
               <Link
                 className="Ika-icon-link Ika-header-wishlist"
@@ -207,9 +225,9 @@ export function SiteHeader() {
               aria-controls="Ika-mobile-menu"
               onClick={() => setMenuOpen((open) => !open)}
             >
-              <span />
-              <span />
-              <span />
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -218,7 +236,10 @@ export function SiteHeader() {
       <div className={`Ika-mobile-menu${menuOpen ? " is-open" : ""}`} id="Ika-mobile-menu" aria-hidden={!menuOpen}>
         <div className="Ika-mobile-menu-top">
           <span className="Ika-mobile-eyebrow">Good food, good mood</span>
-          <span className="Ika-mobile-mark">Ika</span>
+          <img className="Ika-mobile-mark" src="/logo.png" alt="IKA Sushi" width="120" height="120" />
+          <button type="button" className="Ika-mobile-menu-close" aria-label="Close navigation menu" onClick={closeMenu}>
+            <i className="fas fa-times" aria-hidden="true" />
+          </button>
         </div>
         <nav aria-label="Mobile navigation">
           {links.map((link, index) => {
@@ -251,66 +272,13 @@ export function SiteHeader() {
           </Link>
           <Link href="/cart" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}>
             <i className="far fa-shopping-bag" aria-hidden="true" />
-            Cart <CountBadge count={cartCount} />
+            Cart <CountBadge count={cartCount} animateOnIncrease />
           </Link>
         </div>
         <div className="Ika-mobile-language"><LanguageSwitcher /></div>
         <p className="Ika-mobile-tagline">Made fresh. Shared with love.</p>
       </div>
       {menuOpen && <button type="button" className="Ika-menu-scrim" aria-label="Close navigation menu" onClick={closeMenu} />}
-
-      <nav className="Ika-bottom-nav" aria-label="Quick navigation">
-        <Link
-          href="/"
-          aria-label="Home"
-          className={pathname === "/" ? "is-active" : ""}
-          aria-current={pathname === "/" ? "page" : undefined}
-        >
-          <i className="fas fa-home" aria-hidden="true" />
-          <span>Home</span>
-        </Link>
-        <Link
-          href="/food-menu"
-          aria-label="Menu"
-          className={pathname.startsWith("/food-menu") ? "is-active" : ""}
-          aria-current={pathname.startsWith("/food-menu") ? "page" : undefined}
-        >
-          <i className="fas fa-utensils" aria-hidden="true" />
-          <span>Menu</span>
-        </Link>
-        <Link
-          className={`Ika-bottom-cart${pathname === "/cart" ? " is-active" : ""}`}
-          href="/cart"
-          aria-label={`Cart, ${cartCount} items`}
-          aria-current={pathname === "/cart" ? "page" : undefined}
-          onClick={(event) => {
-            event.preventDefault();
-            window.dispatchEvent(new Event("Ika:open-cart-drawer"));
-          }}
-        >
-          <i className="fas fa-shopping-bag" aria-hidden="true" />
-          <CountBadge count={cartCount} ready={ready} animateOnIncrease />
-          <span>Cart</span>
-        </Link>
-        <Link
-          href="/track-order"
-          aria-label="Track order"
-          className={pathname.startsWith("/track-order") ? "is-active Ika-bottom-track" : "Ika-bottom-track"}
-          aria-current={pathname.startsWith("/track-order") ? "page" : undefined}
-        >
-          <i className="fas fa-map-marker-alt" aria-hidden="true" />
-          <span>Track</span>
-        </Link>
-        <Link
-          href="/orders"
-          aria-label="Orders"
-          className={pathname.startsWith("/orders") ? "is-active" : ""}
-          aria-current={pathname.startsWith("/orders") ? "page" : undefined}
-        >
-          <i className="fas fa-receipt" aria-hidden="true" />
-          <span>Orders</span>
-        </Link>
-      </nav>
 
       {!menuOpen && <a
         className="Ika-floating-whatsapp"
@@ -322,6 +290,21 @@ export function SiteHeader() {
       >
         <i className="fab fa-whatsapp" aria-hidden="true" />
       </a>}
+
+      {!menuOpen && (
+        <button
+          className="Ika-floating-panel"
+          type="button"
+          aria-label={`Open cart, ${cartCount} items`}
+          aria-haspopup="dialog"
+          onClick={() => window.dispatchEvent(new Event("Ika:open-cart-drawer"))}
+        >
+          <i className="fas fa-shopping-bag" aria-hidden="true" />
+          <span className="Ika-floating-cart-count" aria-hidden="true">
+            {cartCount > 99 ? "99+" : cartCount}
+          </span>
+        </button>
+      )}
 
       {scrolled && !menuOpen && (
         <button

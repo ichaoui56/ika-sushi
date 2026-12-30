@@ -1,5 +1,7 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { prisma } from "../../lib/prisma";
+import { CACHE_TAGS } from "../../lib/cache-tags";
 import { requirePermission } from "../../lib/auth/permissions";
 
 export async function getAdminLocations() {
@@ -51,8 +53,8 @@ export async function getAdminLocation(locationId: string) {
   });
 }
 
-export function getAvailableDeliveryAreas() {
-  return prisma.location.findMany({
+export const getAvailableDeliveryAreas = unstable_cache(
+  () => prisma.location.findMany({
     where: {
       isActive: true,
     },
@@ -65,5 +67,7 @@ export function getAvailableDeliveryAreas() {
       estimatedMinutes: true,
     },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-  });
-}
+  }),
+  ["available-delivery-areas"],
+  { revalidate: 60, tags: [CACHE_TAGS.deliveryAreas] },
+);

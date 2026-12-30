@@ -18,7 +18,7 @@ export default function MostSelledProducts({ products }: { products: CatalogProd
       {bestSellers.map((product, index) => (
         <li className="Ika-pick-item" key={`${isDuplicate ? "loop" : "bestseller"}-${product.id}`}>
           
-          <ProductCard product={product} className="Ika-pick-card" cartLabel={translate("Order now", locale)} />
+          <ProductCard product={product} className="Ika-pick-card" cartLabel={translate("Order now", locale)} openDetailsOnCardClick />
         </li>
       ))}
     </ul>

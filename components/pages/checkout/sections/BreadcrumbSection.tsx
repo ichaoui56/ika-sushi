@@ -6,7 +6,7 @@ export default function BreadcrumbSection() {
         backgroundImage: "url(/assets/img/shape/11.jpg)",
       }}
     >
-      <div className="container">
+      <div className="container hero-section-checkout">
         <div className="row">
           <div className="col-lg-12 col-md-12">
             <h1>Checkout</h1>

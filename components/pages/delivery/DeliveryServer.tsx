@@ -7,6 +7,7 @@ export default async function DeliveryServer() {
   const assignments = await getMyDeliveryOrders();
   const statusPriority: Record<string, number> = {
     DELIVERY_FAILED: 0,
+    READY_FOR_DELIVERY: 1,
     ASSIGNED: 1,
     OUT_FOR_DELIVERY: 2,
     DELIVERED: 3,

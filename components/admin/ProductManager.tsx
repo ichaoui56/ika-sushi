@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type MouseEvent } from "react";
 import { deleteProduct } from "../../features/products/actions";
 import { toLocalImageUrl } from "../../lib/image-url";
 import ProductEditor from "./ProductEditor";
@@ -38,6 +38,32 @@ function ProductImage({ product, className = "" }: { product: AdminProductRecord
   return (
     <div className={`Ika-product-admin-image ${className}`.trim()}>
       {image ? <img src={toLocalImageUrl(image.url)} alt="" /> : <span aria-hidden="true"><i className="fas fa-fish" /></span>}
+    </div>
+  );
+}
+
+function ProductResultsSkeleton({ count, view }: { count: number; view: ProductView }) {
+  if (view === "list") {
+    return (
+      <div className="Ika-product-list-scroll Ika-product-results-loading" aria-label="Loading products" aria-busy="true">
+        <div className="Ika-product-loading-table-head"><span /><span /><span /><span /></div>
+        {Array.from({ length: Math.max(count, 5) }, (_, index) => <div className="Ika-product-loading-table-row" key={index}><span className="is-product" /><span /><span /><span /></div>)}
+      </div>
+    );
+  }
+
+  return (
+    <div className="Ika-product-card-grid Ika-product-results-loading" aria-label="Loading products" aria-busy="true">
+      {Array.from({ length: Math.max(count, 6) }, (_, index) => (
+        <article className="Ika-product-admin-card is-loading" key={index}>
+          <span className="Ika-product-loading-image" />
+          <div className="Ika-product-card-content">
+            <div className="Ika-product-loading-copy"><span className="is-category" /><span className="is-title" /><span className="is-slug" /></div>
+            <span className="Ika-product-loading-price" />
+            <div className="Ika-product-card-footer"><span className="Ika-product-loading-meta" /><span className="Ika-product-loading-actions" /></div>
+          </div>
+        </article>
+      ))}
     </div>
   );
 }
@@ -136,15 +162,21 @@ function ProductDrawer({
   );
 }
 
-function Pagination({ page, pageCount, view, search, categoryId }: { page: number; pageCount: number; view: ProductView; search: string; categoryId: string }) {
+function Pagination({ page, pageCount, view, search, categoryId, onNavigate }: { page: number; pageCount: number; view: ProductView; search: string; categoryId: string; onNavigate: (href: string) => void }) {
+  const navigate = (event: MouseEvent<HTMLAnchorElement>, targetPage: number) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || targetPage === page) return;
+    event.preventDefault();
+    onNavigate(productsHref(targetPage, view, search, categoryId));
+  };
+
   if (view === "cards") {
     const firstPage = Math.max(1, Math.min(page - 2, pageCount - 4));
     const pages = Array.from({ length: Math.min(5, pageCount) }, (_, index) => firstPage + index);
     return (
       <nav className="Ika-product-pagination is-cards" aria-label="Product pages">
-        <Link aria-label="Previous page" aria-disabled={page <= 1} className={page <= 1 ? "is-disabled" : ""} href={productsHref(Math.max(1, page - 1), view, search, categoryId)}><i className="fas fa-chevron-left" /></Link>
-        {pages.map((number) => <Link key={number} href={productsHref(number, view, search, categoryId)} aria-current={page === number ? "page" : undefined} className={page === number ? "is-current" : ""}>{number}</Link>)}
-        <Link aria-label="Next page" aria-disabled={page >= pageCount} className={page >= pageCount ? "is-disabled" : ""} href={productsHref(Math.min(pageCount, page + 1), view, search, categoryId)}><i className="fas fa-chevron-right" /></Link>
+        <Link aria-label="Previous page" aria-disabled={page <= 1} className={page <= 1 ? "is-disabled" : ""} href={productsHref(Math.max(1, page - 1), view, search, categoryId)} onClick={(event) => navigate(event, Math.max(1, page - 1))}><i className="fas fa-chevron-left" /></Link>
+        {pages.map((number) => <Link key={number} href={productsHref(number, view, search, categoryId)} aria-current={page === number ? "page" : undefined} className={page === number ? "is-current" : ""} onClick={(event) => navigate(event, number)}>{number}</Link>)}
+        <Link aria-label="Next page" aria-disabled={page >= pageCount} className={page >= pageCount ? "is-disabled" : ""} href={productsHref(Math.min(pageCount, page + 1), view, search, categoryId)} onClick={(event) => navigate(event, Math.min(pageCount, page + 1))}><i className="fas fa-chevron-right" /></Link>
       </nav>
     );
   }
@@ -153,8 +185,8 @@ function Pagination({ page, pageCount, view, search, categoryId }: { page: numbe
     <nav className="Ika-product-pagination is-list" aria-label="Product pages">
       <span>Page <strong>{page}</strong> of {pageCount}</span>
       <div>
-        <Link aria-label="Previous page" aria-disabled={page <= 1} className={page <= 1 ? "is-disabled" : ""} href={productsHref(Math.max(1, page - 1), view, search, categoryId)}><i className="fas fa-arrow-left" />Previous</Link>
-        <Link aria-label="Next page" aria-disabled={page >= pageCount} className={page >= pageCount ? "is-disabled" : ""} href={productsHref(Math.min(pageCount, page + 1), view, search, categoryId)}>Next<i className="fas fa-arrow-right" /></Link>
+        <Link aria-label="Previous page" aria-disabled={page <= 1} className={page <= 1 ? "is-disabled" : ""} href={productsHref(Math.max(1, page - 1), view, search, categoryId)} onClick={(event) => navigate(event, Math.max(1, page - 1))}><i className="fas fa-arrow-left" />Previous</Link>
+        <Link aria-label="Next page" aria-disabled={page >= pageCount} className={page >= pageCount ? "is-disabled" : ""} href={productsHref(Math.min(pageCount, page + 1), view, search, categoryId)} onClick={(event) => navigate(event, Math.min(pageCount, page + 1))}>Next<i className="fas fa-arrow-right" /></Link>
       </div>
     </nav>
   );
@@ -183,9 +215,21 @@ export default function ProductManager({
 }) {
   const router = useRouter();
   const [isSearching, startSearch] = useTransition();
+  const [pendingView, setPendingView] = useState<ProductView | null>(null);
   const [drawer, setDrawer] = useState<DrawerState>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!isSearching) setPendingView(null);
+  }, [isSearching]);
+
+  const switchView = (event: MouseEvent<HTMLAnchorElement>, nextView: ProductView) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || nextView === view) return;
+    event.preventDefault();
+    setPendingView(nextView);
+    startSearch(() => router.push(productsHref(page, nextView, search, selectedCategoryId)));
+  };
 
   const permanentlyDelete = async (product: AdminProductRecord) => {
     if (!window.confirm(`Delete “${product.name}” permanently? This cannot be undone.`)) return;
@@ -240,14 +284,14 @@ export default function ProductManager({
         </label>
         <div className="Ika-product-toolbar-meta"><span>{total} {total === 1 ? "product" : "products"}</span>
           <div className="Ika-product-view-toggle" role="group" aria-label="Product layout">
-            <Link href={productsHref(page, "list", search, selectedCategoryId)} aria-label="List view" aria-current={view === "list" ? "page" : undefined} className={view === "list" ? "is-active" : ""}><i className="fas fa-list" aria-hidden="true" /></Link>
-            <Link href={productsHref(page, "cards", search, selectedCategoryId)} aria-label="Card view" aria-current={view === "cards" ? "page" : undefined} className={view === "cards" ? "is-active" : ""}><i className="fas fa-th-large" aria-hidden="true" /></Link>
+            <Link href={productsHref(page, "list", search, selectedCategoryId)} onClick={(event) => switchView(event, "list")} aria-label="List view" aria-current={view === "list" ? "page" : undefined} className={view === "list" ? "is-active" : ""}><i className="fas fa-list" aria-hidden="true" /></Link>
+            <Link href={productsHref(page, "cards", search, selectedCategoryId)} onClick={(event) => switchView(event, "cards")} aria-label="Card view" aria-current={view === "cards" ? "page" : undefined} className={view === "cards" ? "is-active" : ""}><i className="fas fa-th-large" aria-hidden="true" /></Link>
           </div>
         </div>
       </div>
 
       {error && <p className="Ika-product-page-error" role="alert">{error}</p>}
-      {products.length === 0 ? (
+      {isSearching ? <ProductResultsSkeleton count={products.length} view={pendingView ?? view} /> : products.length === 0 ? (
         <div className="Ika-product-empty"><span><i className="fas fa-box-open" aria-hidden="true" /></span><h2>{search || selectedCategoryId ? "No matching products" : "Your catalog is empty"}</h2><p>{search || selectedCategoryId ? "Try another search or category." : "Add your first product to start building the menu."}</p>{canManage && !search && !selectedCategoryId && <Link href="/admin/products/new" className="Ika-product-add-button"><i className="fas fa-plus" aria-hidden="true" />Add product</Link>}</div>
       ) : view === "list" ? (
         <div className="Ika-product-list-scroll">
@@ -282,7 +326,7 @@ export default function ProductManager({
         </div>
       )}
 
-      {pageCount > 1 && <Pagination page={page} pageCount={pageCount} view={view} search={search} categoryId={selectedCategoryId} />}
+      {pageCount > 1 && <Pagination page={page} pageCount={pageCount} view={view} search={search} categoryId={selectedCategoryId} onNavigate={(href) => startSearch(() => router.push(href))} />}
       {drawer && <ProductDrawer drawer={drawer} categories={categories} canManage={canManage} pending={pendingId === drawer.product.id} onClose={() => setDrawer(null)} onEdit={() => setDrawer({ ...drawer, mode: "edit" })} onDelete={() => void permanentlyDelete(drawer.product)} onSaved={() => { setDrawer(null); router.refresh(); }} />}
     </section>
   );

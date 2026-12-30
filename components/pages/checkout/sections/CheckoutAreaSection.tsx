@@ -9,6 +9,7 @@ import { translate } from "../../../i18n/translations";
 import { formatProductPrice, getProductName } from "../../../store/product-locale";
 import { localizeLocationName, type LocationTranslations } from "../../../../features/locations/translations";
 import { toLocalImageUrl } from "../../../../lib/image-url";
+import { CheckoutHeader, OrderLoader, OrderSuccess } from "./CheckoutExtras";
 
 interface DeliveryArea {
   id: string;
@@ -53,8 +54,8 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
   const [submitError, setSubmitError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
   const [pending, setPending] = useState(false);
-  const successDialogRef = useRef<HTMLDialogElement>(null);
   const passwordDialogRef = useRef<HTMLDialogElement>(null);
+  const areaPickerRef = useRef<HTMLFieldSetElement>(null);
   const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
   const currency = cart[0]?.currency ?? "MAD";
   const formatPrice = (price: number) => formatProductPrice(price, currency, locale);
@@ -79,17 +80,29 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
   };
 
   useEffect(() => {
-    if (orderReference && successDialogRef.current && !successDialogRef.current.open) {
-      successDialogRef.current.showModal();
-    }
-  }, [orderReference]);
-
-  useEffect(() => {
     const dialog = passwordDialogRef.current;
     if (!dialog) return;
     if (passwordDialogOpen && !dialog.open) dialog.showModal();
     else if (!passwordDialogOpen && dialog.open) dialog.close();
   }, [passwordDialogOpen]);
+
+  useEffect(() => {
+    if (!areaPickerOpen) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!areaPickerRef.current?.contains(event.target as Node)) setAreaPickerOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAreaPickerOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [areaPickerOpen]);
 
   const submitOrder = async (password?: string, confirmPassword?: string) => {
     setSubmitError("");
@@ -125,6 +138,7 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     setSubmitError("");
     const errors: CheckoutFieldErrors = {};
     if (!name.trim()) errors.name = "This field is required.";
@@ -140,10 +154,6 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
       if (firstInvalidField === "locationId") setAreaPickerOpen(true);
       const fieldId = firstInvalidField === "locationId" ? "checkout-area-trigger" : `checkout-${firstInvalidField}`;
       document.getElementById(fieldId)?.focus();
-      return;
-    }
-    if (!selectedAreaId) {
-      setAreaPickerOpen(true);
       return;
     }
     if (!customer) {
@@ -173,41 +183,17 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
   if (orderReference) {
     return (
       <main className="Ika-checkout-page">
-        <dialog ref={successDialogRef} className="Ika-order-success-dialog" aria-labelledby="Ika-order-success-title" onCancel={(event) => event.preventDefault()}>
-          <section className="Ika-order-success" aria-live="polite">
-            <div className="Ika-order-success-main">
-              <span className="Ika-order-success-icon"><i className="fas fa-check" aria-hidden="true" /></span>
-              <span className="Ika-checkout-eyebrow">{translate("ORDER CONFIRMED", locale)}</span>
-              <h2 id="Ika-order-success-title">{translate("Thank you,", locale)} {name}!</h2>
-              <p className="Ika-order-success-lead">{translate("Your order details are confirmed.", locale)}</p>
-              <p className="Ika-order-reference"><span>{translate("Order reference", locale)}</span><strong>{orderReference}</strong></p>
-              <div className="Ika-order-success-contact">
-                <span>{translate("Phone number", locale)}</span><strong>{phone}</strong>
-                <span>{translate("Delivery area", locale)}</span><strong>{selectedArea ? localizeLocationName(selectedArea, locale) : ""}</strong>
-                <span>{translate("Delivery address", locale)}</span><strong>{address}</strong>
-              </div>
-            </div>
-
-            <div className="Ika-order-success-summary">
-              <h3>{translate("Your order", locale)}</h3>
-              {submittedOrder?.items.map((item) => (
-                <div className="Ika-order-success-item" key={item.id}>
-                  <img src={toLocalImageUrl(item.image)} alt="" />
-                  <div><strong>{getProductName(item, locale)}</strong><span>{translate("Qty", locale)} {item.quantity}</span></div>
-                  <strong>{formatPrice(item.lineTotalMinor / 100)}</strong>
-                </div>
-              ))}
-              <div className="Ika-order-success-total is-subtotal"><span>{translate("Subtotal", locale)}</span><strong>{formatPrice((submittedOrder?.subtotalMinor ?? 0) / 100)}</strong></div>
-              {(submittedOrder?.discountMinor ?? 0) > 0 && <div className="Ika-order-success-total"><span>{translate("Discount", locale)}</span><strong>-{formatPrice((submittedOrder?.discountMinor ?? 0) / 100)}</strong></div>}
-              <div className="Ika-order-success-total"><span>{translate("Delivery", locale)}</span><strong>{formatPrice((submittedOrder?.deliveryFeeMinor ?? 0) / 100)}</strong></div>
-              <div className="Ika-order-success-total"><span>{translate("Total", locale)}</span><strong>{formatPrice((submittedOrder?.totalMinor ?? 0) / 100)}</strong></div>
-              {orderHasAccount
-                ? <Link className="Ika-checkout-submit" href="/orders">{translate("View my orders", locale)} <i className="fas fa-arrow-right" aria-hidden="true" /></Link>
-                : <Link className="Ika-checkout-submit" href="/track-order">{translate("Track this order", locale)} <i className="fas fa-arrow-right" aria-hidden="true" /></Link>}
-              <Link className="Ika-order-edit" href="/food-menu">{translate("Continue shopping", locale)}</Link>
-            </div>
-          </section>
-        </dialog>
+        <OrderSuccess
+          locale={locale}
+          order={submittedOrder}
+          reference={orderReference}
+          name={name}
+          phone={phone}
+          address={address}
+          hasAccount={orderHasAccount}
+          area={selectedArea ? localizeLocationName(selectedArea, locale) : ""}
+          formatPrice={formatPrice}
+        />
       </main>
     );
   }
@@ -217,10 +203,9 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
       <main className="Ika-checkout-page">
         <div className="container">
           <div className="Ika-checkout-empty">
-            <span className="Ika-checkout-eyebrow">{translate("Checkout", locale)}</span>
             <h2>{translate("Your cart is empty", locale)}</h2>
             <p>{translate("Add a few favorites before continuing to checkout.", locale)}</p>
-            <Link className="Ika-checkout-submit" href="/food-menu">
+            <Link className="Ika-checkout-submit" href="/">
               {translate("Explore the menu", locale)} <i className="fas fa-arrow-right" aria-hidden="true" />
             </Link>
           </div>
@@ -236,25 +221,24 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
           <button className="Ika-checkout-password-close" type="button" aria-label={translate("Close", locale)} onClick={() => setPasswordDialogOpen(false)}>
             <i className="fas fa-times" aria-hidden="true" />
           </button>
-          <span className="Ika-checkout-eyebrow">{translate("CUSTOMER ACCOUNT", locale)}</span>
           <h2 id="Ika-checkout-password-title">{translate("Create your account password", locale)}</h2>
           <p>{translate("Create an account with a password, or continue as a guest.", locale)}</p>
           <form className="Ika-checkout-password-form" onSubmit={handlePasswordSubmit}>
             <label htmlFor="checkout-password">{translate("Password", locale)}
-                <span className="Ika-checkout-password-input-wrap">
-                  <input id="checkout-password" name="password" type={passwordVisible ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={128} required />
-                  <button className="Ika-checkout-password-toggle" type="button" aria-label={translate(passwordVisible ? "Hide password" : "Show password", locale)} aria-pressed={passwordVisible} onClick={() => setPasswordVisible((visible) => !visible)}>
-                    <i className={`fas ${passwordVisible ? "fa-eye-slash" : "fa-eye"}`} aria-hidden="true" />
-                  </button>
-                </span>
+              <span className="Ika-checkout-password-input-wrap">
+                <input id="checkout-password" name="password" type={passwordVisible ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={128} required />
+                <button className="Ika-checkout-password-toggle" type="button" aria-label={translate(passwordVisible ? "Hide password" : "Show password", locale)} aria-pressed={passwordVisible} onClick={() => setPasswordVisible((visible) => !visible)}>
+                  <i className={`fas ${passwordVisible ? "fa-eye-slash" : "fa-eye"}`} aria-hidden="true" />
+                </button>
+              </span>
             </label>
             <label htmlFor="checkout-confirm-password">{translate("Confirm password", locale)}
-                <span className="Ika-checkout-password-input-wrap">
-                  <input id="checkout-confirm-password" name="confirmPassword" type={confirmPasswordVisible ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={128} required />
-                  <button className="Ika-checkout-password-toggle" type="button" aria-label={translate(confirmPasswordVisible ? "Hide confirmation password" : "Show confirmation password", locale)} aria-pressed={confirmPasswordVisible} onClick={() => setConfirmPasswordVisible((visible) => !visible)}>
-                    <i className={`fas ${confirmPasswordVisible ? "fa-eye-slash" : "fa-eye"}`} aria-hidden="true" />
-                  </button>
-                </span>
+              <span className="Ika-checkout-password-input-wrap">
+                <input id="checkout-confirm-password" name="confirmPassword" type={confirmPasswordVisible ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={128} required />
+                <button className="Ika-checkout-password-toggle" type="button" aria-label={translate(confirmPasswordVisible ? "Hide confirmation password" : "Show confirmation password", locale)} aria-pressed={confirmPasswordVisible} onClick={() => setConfirmPasswordVisible((visible) => !visible)}>
+                  <i className={`fas ${confirmPasswordVisible ? "fa-eye-slash" : "fa-eye"}`} aria-hidden="true" />
+                </button>
+              </span>
             </label>
             {submitError && <p role="alert" aria-live="polite">{submitError}</p>}
             <button className="Ika-checkout-submit" type="submit" disabled={pending}>
@@ -269,17 +253,16 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
           </form>
         </section>
       </dialog>
+
+      {pending && <OrderLoader locale={locale} />}
+
       <div className="container">
-        <header className="Ika-checkout-heading">
-          <span className="Ika-checkout-eyebrow">{translate("Checkout", locale)}</span>
-          <h2>{translate("Delivery details", locale)}</h2>
-          <p>{translate("Add your contact details and choose a delivery area.", locale)}</p>
-        </header>
+        <CheckoutHeader locale={locale} />
 
         <form className="Ika-checkout-layout" onSubmit={handleSubmit} noValidate>
           <section className="Ika-checkout-form-panel" aria-labelledby="Ika-delivery-title">
             <div className="Ika-checkout-panel-heading">
-              <span className="Ika-checkout-step">01</span>
+              <span className="Ika-checkout-step"><i className="fas fa-motorcycle" aria-hidden="true" /></span>
               <div>
                 <h3 id="Ika-delivery-title">{translate("Your information", locale)}</h3>
                 <p>{translate("Enter your name and phone number. Delivery address is optional.", locale)}</p>
@@ -320,24 +303,30 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
                 />
                 {fieldErrors.phone && <p className="Ika-checkout-field-error" id="checkout-phone-error" role="alert">{translate(fieldErrors.phone, locale)}</p>}
               </div>
-              <fieldset className="Ika-checkout-field Ika-checkout-zones" aria-invalid={Boolean(fieldErrors.locationId)} aria-describedby={fieldErrors.locationId ? "checkout-area-error" : undefined}>
+              <fieldset ref={areaPickerRef} className="Ika-checkout-field Ika-checkout-zones" aria-invalid={Boolean(fieldErrors.locationId)} aria-describedby={fieldErrors.locationId ? "checkout-area-error" : undefined}>
                 <legend>{translate("Delivery area", locale)}</legend>
                 {selectedArea && <div className="Ika-checkout-area-selected">
                   <span className="Ika-checkout-area-pin"><i className="fas fa-map-marker-alt" aria-hidden="true" /></span>
                   <span><strong>{localizeLocationName(selectedArea, locale)}</strong><small>{formatPrice(selectedArea.feeMinor / 100)} · {translate("Minimum", locale)} {formatPrice(selectedArea.minimumOrderMinor / 100)}</small></span>
                   <button type="button" onClick={() => { setAreaPickerOpen((open) => !open); setAreaSearch(""); }}>{translate(areaPickerOpen ? "Close" : "Change area", locale)}</button>
                 </div>}
-                {!selectedArea && areas.length > 0 && <button id="checkout-area-trigger" className="Ika-checkout-area-trigger" type="button" onClick={() => setAreaPickerOpen(true)}>
-                  <i className="fas fa-search" aria-hidden="true" /><span>{translate("Choose a delivery area", locale)}</span><i className="fas fa-chevron-down" aria-hidden="true" />
+                {!selectedArea && areas.length > 0 && <button id="checkout-area-trigger" className="Ika-checkout-area-trigger" type="button" aria-expanded={areaPickerOpen} onClick={() => setAreaPickerOpen((open) => !open)}>
+                  <i className="fas fa-search" aria-hidden="true" /><span>{translate("Choose a delivery area", locale)}</span><i className={`fas fa-chevron-${areaPickerOpen ? "up" : "down"}`} aria-hidden="true" />
                 </button>}
                 {fieldErrors.locationId && <p className="Ika-checkout-field-error" id="checkout-area-error" role="alert">{translate(fieldErrors.locationId, locale)}</p>}
                 {areaPickerOpen && <div className="Ika-checkout-area-picker">
-                  <label htmlFor="checkout-area-search">{translate("Search delivery areas", locale)}</label>
+                  <div className="Ika-checkout-area-picker-head">
+                    <label htmlFor="checkout-area-search">{translate("Search delivery areas", locale)}</label>
+                    <button type="button" aria-label={translate("Close delivery area picker", locale)} onClick={() => setAreaPickerOpen(false)}>
+                      <i className="fas fa-times" aria-hidden="true" />
+                    </button>
+                  </div>
                   <input id="checkout-area-search" type="search" value={areaSearch} onChange={(event) => setAreaSearch(event.target.value)} placeholder={translate("Search delivery areas", locale)} autoComplete="off" />
                   <div className="Ika-checkout-area-options" role="listbox" aria-label={translate("Search delivery areas", locale)}>
                     {matchingAreas.length ? matchingAreas.map((area) => (
                       <button key={area.id} type="button" role="option" aria-selected={selectedAreaId === area.id} className={`Ika-checkout-area-option${selectedAreaId === area.id ? " is-selected" : ""}`} onClick={() => {
                         setSelectedAreaId(area.id);
+                        clearFieldError("locationId");
                         setAreaPickerOpen(false);
                         setAreaSearch("");
                       }}>
@@ -359,7 +348,7 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
                   autoComplete="street-address"
                   placeholder={translate("Street, building, apartment, or landmark", locale)}
                   value={address}
-                      onChange={(event) => setAddress(event.target.value)}
+                  onChange={(event) => setAddress(event.target.value)}
                   rows={3}
                 />
               </div>
@@ -367,26 +356,23 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
 
             {submitError && <p role="alert" aria-live="polite">{submitError}</p>}
             <button className="Ika-checkout-submit" type="submit" disabled={pending || areas.length === 0}>
-              {pending ? translate("Please wait...", locale) : translate("Place order", locale)} <i className="fas fa-arrow-right" aria-hidden="true" />
+              <i className="fas fa-lock" aria-hidden="true" /> {pending ? translate("Please wait...", locale) : translate("Place order", locale)} <i className="fas fa-arrow-right" aria-hidden="true" />
             </button>
             <p className="Ika-checkout-privacy">
-              <i className="fas fa-lock" aria-hidden="true" /> {translate("Your details are used to process and track this order.", locale)}
+              <i className="fas fa-shield-alt" aria-hidden="true" /> {translate("Your details are used to process and track this order.", locale)}
             </p>
           </section>
 
           <aside className="Ika-checkout-summary" aria-labelledby="Ika-order-summary-title">
             <div className="Ika-checkout-summary-heading">
-              <div>
-                <span className="Ika-checkout-eyebrow">{translate("02 / YOUR ORDER", locale)}</span>
-                <h3 id="Ika-order-summary-title">{translate("Order summary", locale)}</h3>
-              </div>
+              <h3 id="Ika-order-summary-title"><i className="fas fa-shopping-bag" aria-hidden="true" /> {translate("Order summary", locale)}</h3>
               <span>{cart.reduce((count, item) => count + item.quantity, 0)} {translate("items", locale)}</span>
             </div>
 
             <div className="Ika-checkout-order-items">
               {cart.map((item) => (
                 <article className="Ika-checkout-order-item" key={item.id}>
-                    <img src={toLocalImageUrl(item.image)} alt={getProductName(item, locale)} />
+                  <img src={toLocalImageUrl(item.image)} alt={getProductName(item, locale)} />
                   <div>
                     <h4>{getProductName(item, locale)}</h4>
                     <span>{translate("Qty", locale)} {item.quantity} · {formatProductPrice(item.price, item.currency, locale)} {translate("each", locale)}</span>
@@ -397,7 +383,7 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
             </div>
 
             <div className="Ika-checkout-totals">
-              <div><span>{translate("Subtotal", locale)}</span><strong>{formatProductPrice(subtotal, currency, locale)}</strong></div>
+              <div><span>{translate("Subtotal", locale)}</span><strong>{formatPrice(subtotal)}</strong></div>
               <div>
                 <span>{translate("Delivery", locale)}</span>
                 <strong>{selectedArea ? formatPrice(deliveryFee) : translate("Choose an area", locale)}</strong>

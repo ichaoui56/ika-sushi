@@ -42,6 +42,7 @@ export default function ValidthemeShopAreaSection({
             productName,
             product.description,
             productDescription,
+            product.tags.join(" "),
             ...categoryNames,
           ]
             .join(" ")
@@ -274,6 +275,19 @@ export default function ValidthemeShopAreaSection({
             className="Ika-menu-category-nav"
             aria-label={translate("Jump to menu category", locale)}
           >
+            <a
+              className={categories.length === 0 ? "is-active" : undefined}
+              aria-current={categories.length === 0 ? "location" : undefined}
+              data-category-id="all"
+              href="#Ika-full-menu-title"
+              onClick={(event) => {
+                event.preventDefault();
+                setActiveCategory(categories[0]?.id ?? "all");
+                document.getElementById("Ika-full-menu-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            >
+              All
+            </a>
             {categories.map((category, index) => {
               const translatedCategoryName = localizeCategoryName(category, locale);
 
@@ -296,7 +310,6 @@ export default function ValidthemeShopAreaSection({
                     });
                   }}
                 >
-                  <span className="Ika-menu-tab-index">{String(index + 1).padStart(2, "0")}</span>
                   {translatedCategoryName}
                 </a>
               );
@@ -316,7 +329,12 @@ export default function ValidthemeShopAreaSection({
                 aria-labelledby={titleId}
               >
                 <header className="Ika-menu-category-heading">
-                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <img
+                    className="Ika-menu-category-logo"
+                    src="/logo.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
                   <h3 id={titleId}>{translatedCategoryName}</h3>
                   <p>
                     {String(categoryProducts.length).padStart(2, "0")} {translate("dishes", locale)}
@@ -332,6 +350,7 @@ export default function ValidthemeShopAreaSection({
                       <ProductCard
                         product={product}
                         className="Ika-home-product-card Ika-menu-product-card"
+                        openDetailsOnCardClick
                       />
                     </div>
                   ))}

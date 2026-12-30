@@ -1,22 +1,13 @@
 import LegacyPage from "../../legacy-page";
-import { ThemeToggle } from "../../layout/ThemeToggle";
-import { Preloader } from "../../layout/Preloader";
-import { TopBar } from "../../layout/TopBar";
-import { SiteHeader } from "../../layout/SiteHeader";
-import { Footer } from "../../layout/Footer";
-import BreadcrumbSection from "./sections/BreadcrumbSection";
-import CheckoutAreaSection from "./sections/CheckoutServerSection";
+import CheckoutServerSection from "./sections/CheckoutServerSection";
+import "./checkout.css";
 
 export default function Page() {
   return (
-    <LegacyPage>
-      
-      <Preloader />
-      <TopBar />
-      <SiteHeader />
-      <BreadcrumbSection />
-      <CheckoutAreaSection />
-      <Footer />
+    <LegacyPage dark>
+      <div className="ckx">
+        <CheckoutServerSection />
+      </div>
     </LegacyPage>
   );
 }

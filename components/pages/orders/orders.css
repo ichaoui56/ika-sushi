@@ -1,0 +1,402 @@
+.ikao {
+    --bg: #070711;
+    --card: rgba(16, 16, 29, .86);
+    --soft: rgba(255, 255, 255, .04);
+    --line: rgba(150, 90, 255, .32);
+    --text: #fff;
+    --muted: #a6a6bc;
+    --violet: #793bff;
+    --magenta: #d32aff;
+    --blue: #1675ff;
+    --cyan: #22d3ee;
+    --green: #19e5a3;
+    --amber: #ffbd4a;
+    --red: #ff536d;
+    --grad: linear-gradient(105deg, var(--blue), var(--violet), var(--magenta));
+    min-height: 100dvh;
+    padding: 24px 0 60px;
+    color: var(--text);
+    background: var(--bg) url("/images/checkout-bg.webp") center/cover fixed
+}
+
+.ikao-wrap {
+    width: min(1140px, 100% - 32px);
+    margin: auto
+}
+
+.ikao h1,
+.ikao h2,
+.ikao strong {
+    color: var(--text)
+}
+
+.ikao p,
+.ikao time {
+    margin: 0;
+    color: var(--muted)
+}
+
+.ikao-nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center
+}
+
+.ikao-back {
+    justify-self: start;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text)
+}
+
+.ikao-logout-form {
+    justify-self: end;
+    margin: 0
+}
+
+.ikao-logout {
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer
+}
+
+.ikao-logout::after,
+.ikao-logout:hover::after {
+    display: none;
+    content: none
+}
+
+.ikao-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 24px 0 32px
+}
+
+.ikao-hero span {
+    display: inline-block;
+    padding: 5px 16px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: var(--card);
+    text-transform: uppercase;
+    font-size: 13px
+}
+
+.ikao .ikao-hero h1 {
+    margin: 10px 0;
+    font-size: clamp(38px, 6vw, 64px)
+}
+
+.ikao-hero em {
+    font-style: normal;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent
+}
+
+.ikao-cta {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 24px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--grad);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: 0 8px 26px var(--line)
+}
+
+.ikao-cta:hover {
+    color: var(--text);
+    filter: brightness(1.15)
+}
+
+.ikao-panel {
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--card);
+    backdrop-filter: blur(18px)
+}
+
+.ikao-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px
+}
+
+.ikao-head>i {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: var(--grad);
+    font-size: 24px
+}
+
+.ikao-head>div {
+    flex: 1
+}
+
+.ikao .ikao-head h2 {
+    margin: 0;
+    font-size: 22px
+}
+
+.ikao select {
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text)
+}
+
+.ikao-card {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 20px;
+    margin-top: 12px;
+    padding: 10px 14px 10px 10px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--soft);
+    transition: transform .25s, box-shadow .25s
+}
+
+.ikao-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px var(--line)
+}
+
+.ikao-thumb {
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 88px;
+    border-radius: 12px;
+    background: var(--grad);
+    font-size: 28px
+}
+
+.ikao-info p:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px
+}
+
+.ikao-status {
+    --tone: var(--muted);
+    display: inline-block;
+    padding: 3px 12px;
+    border: 1px solid var(--tone);
+    border-radius: 99px;
+    color: var(--tone);
+    font-size: 13px
+}
+
+.ikao-status.is-amber {
+    --tone: var(--amber)
+}
+
+.ikao-status.is-blue {
+    --tone: var(--blue)
+}
+
+.ikao-status.is-violet {
+    --tone: var(--magenta)
+}
+
+.ikao-status.is-cyan {
+    --tone: var(--cyan)
+}
+
+.ikao-status.is-green {
+    --tone: var(--green)
+}
+
+.ikao-status.is-red {
+    --tone: var(--red)
+}
+
+.ikao .ikao-price {
+    font-size: 20px
+}
+
+.ikao-more,
+.ikao-pages button,
+.ikao-pages span {
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text)
+}
+
+.ikao-pages {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 28px
+}
+
+.ikao-pages span {
+    background: var(--grad)
+}
+
+.ikao-pages button:disabled {
+    opacity: .4
+}
+
+.ikao button:focus-visible,
+.ikao a:focus-visible,
+.ikao select:focus-visible {
+    outline: 2px solid var(--magenta);
+    outline-offset: 2px
+}
+
+.ikao-dialog {
+    width: min(560px, 100% - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--bg);
+    color: var(--text)
+}
+
+.ikao-dialog::backdrop {
+    background: var(--bg);
+    opacity: .85
+}
+
+.ikao-dialog ul {
+    padding: 0;
+    list-style: none
+}
+
+.ikao-dialog li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line)
+}
+
+.ikao-dialog .ikao-dialog-item {
+    align-items: center;
+    justify-content: flex-start
+}
+
+.ikao-dialog-item-image {
+    position: relative;
+    display: grid;
+    flex: 0 0 52px;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--muted)
+}
+
+.ikao-dialog-item-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.ikao-dialog-item-name {
+    min-width: 0;
+    flex: 1
+}
+
+.ikao-dialog-item strong {
+    flex: 0 0 auto;
+    white-space: nowrap
+}
+
+.ikao .ikao-total strong {
+    color: var(--magenta);
+    font-size: 22px
+}
+
+.ikao-empty {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 56px 20px;
+    text-align: center
+}
+
+.ikao-empty>i {
+    font-size: 48px;
+    color: var(--magenta)
+}
+
+.ikao-skeleton {
+    height: 110px;
+    animation: ikao-pulse 1.4s ease-in-out infinite alternate
+}
+
+@keyframes ikao-pulse {
+    to {
+        background: var(--line)
+    }
+}
+
+@media(max-width:700px) {
+    .ikao-card {
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        padding: 14px
+    }
+
+    .ikao-thumb {
+        display: none
+    }
+
+    .ikao-info {
+        grid-column: 1/-1
+    }
+
+    .ikao-nav {
+        grid-template-columns: 1fr auto 1fr
+    }
+
+    .ikao-nav>a:nth-child(2) img {
+        width: 64px;
+        height: 64px
+    }
+
+    .ikao-logout {
+        padding: 9px 10px;
+        font-size: 13px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .ikao * {
+        animation: none !important;
+        transition: none !important
+    }
+}

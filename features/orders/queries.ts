@@ -24,8 +24,10 @@ export async function getMyOrders() {
   });
 }
 
-export async function getAdminOrders(filters: { status?: OrderStatus; query?: string; from?: string; to?: string } = {}) {
+export async function getAdminOrders(filters: { status?: OrderStatus; query?: string; from?: string; to?: string; page?: number } = {}) {
   await requirePermission("VIEW_ORDERS");
+  const pageSize = 50;
+  const page = Math.max(1, Math.floor(filters.page ?? 1));
   const query = filters.query?.trim();
   const createdAt: { gte?: Date; lt?: Date } = {};
   if (filters.from && /^\d{4}-\d{2}-\d{2}$/.test(filters.from)) {
@@ -39,18 +41,21 @@ export async function getAdminOrders(filters: { status?: OrderStatus; query?: st
       createdAt.lt = to;
     }
   }
-  return prisma.order.findMany({
-    where: {
-      ...(filters.status ? { status: filters.status } : {}),
-      ...(Object.keys(createdAt).length ? { createdAt } : {}),
-      ...(query ? {
-        OR: [
-          { reference: { contains: query } },
-          { customerName: { contains: query } },
-          { customerPhone: { contains: query } },
-        ],
-      } : {}),
-    },
+  const where = {
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(Object.keys(createdAt).length ? { createdAt } : {}),
+    ...(query ? {
+      OR: [
+        { reference: { contains: query } },
+        { customerName: { contains: query } },
+        { customerPhone: { contains: query } },
+      ],
+    } : {}),
+  };
+  const orders = await prisma.order.findMany({
+    where,
+    skip: (page - 1) * pageSize,
+    take: pageSize + 1,
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
@@ -58,6 +63,7 @@ export async function getAdminOrders(filters: { status?: OrderStatus; query?: st
       customerName: true,
       customerPhone: true,
       status: true,
+      paymentStatus: true,
       subtotalMinor: true,
       discountMinor: true,
       deliveryFeeMinor: true,
@@ -66,9 +72,15 @@ export async function getAdminOrders(filters: { status?: OrderStatus; query?: st
       createdAt: true,
       locationNameSnapshot: true,
       items: { select: { productName: true, quantity: true, unitPriceMinor: true, lineTotalMinor: true } },
-      assignment: { select: { deliveryPerson: { select: { id: true, name: true } } } },
+      assignment: { select: { deliveryPerson: { select: { id: true, name: true, phone: true } } } },
     },
   });
+  return {
+    orders: orders.slice(0, pageSize),
+    page,
+    hasNextPage: orders.length > pageSize,
+    hasPreviousPage: page > 1,
+  };
 }
 
 export async function getOrderReportSummary() {
@@ -80,60 +92,69 @@ export async function getOrderReportSummary() {
   const reportEnd = new Date(today);
   reportEnd.setDate(reportEnd.getDate() + 1);
 
-  const [totalOrders, todayOrders, pendingOrders, deliveringOrders, deliveredOrders, deliveredRevenue, customers, products, categories, locations, statusGroups, createdByDay, sentByDay, deliveredByDay] = await Promise.all([
-    prisma.order.count(),
-    prisma.order.count({ where: { createdAt: { gte: today } } }),
-    prisma.order.count({ where: { status: OrderStatus.PENDING } }),
-    prisma.order.count({ where: { status: { in: [OrderStatus.ASSIGNED, OrderStatus.OUT_FOR_DELIVERY] } } }),
-    prisma.order.count({ where: { status: OrderStatus.DELIVERED } }),
-    prisma.order.aggregate({ where: { status: OrderStatus.DELIVERED }, _sum: { totalMinor: true } }),
-    prisma.user.count({ where: { role: "CUSTOMER" } }),
-    prisma.product.count({ where: { isAvailable: true } }),
-    prisma.category.count({ where: { isActive: true } }),
-    prisma.location.count({ where: { isActive: true } }),
+  const [summaryRows, statusGroups, createdByDay, sentByDay, deliveredByDay] = await Promise.all([
+    prisma.$queryRaw<Array<{
+      totalOrders: number | bigint;
+      todayOrders: number | bigint;
+      pendingOrders: number | bigint;
+      deliveringOrders: number | bigint;
+      deliveredOrders: number | bigint;
+      deliveredRevenueMinor: number | bigint;
+      customers: number | bigint;
+      products: number | bigint;
+      categories: number | bigint;
+      locations: number | bigint;
+    }>>`
+      SELECT COUNT(*) AS totalOrders,
+        COALESCE(SUM(CASE WHEN \`createdAt\` >= ${today} THEN 1 ELSE 0 END), 0) AS todayOrders,
+        COALESCE(SUM(CASE WHEN \`status\` = 'PENDING' THEN 1 ELSE 0 END), 0) AS pendingOrders,
+        COALESCE(SUM(CASE WHEN \`status\` IN ('ASSIGNED', 'OUT_FOR_DELIVERY') THEN 1 ELSE 0 END), 0) AS deliveringOrders,
+        COALESCE(SUM(CASE WHEN \`status\` = 'DELIVERED' THEN 1 ELSE 0 END), 0) AS deliveredOrders,
+        COALESCE(SUM(CASE WHEN \`status\` = 'DELIVERED' THEN \`totalMinor\` ELSE 0 END), 0) AS deliveredRevenueMinor,
+        (SELECT COUNT(*) FROM \`User\` WHERE \`role\` = 'CUSTOMER') AS customers,
+        (SELECT COUNT(*) FROM \`Product\` WHERE \`isAvailable\` = 1) AS products,
+        (SELECT COUNT(*) FROM \`Category\` WHERE \`isActive\` = 1) AS categories,
+        (SELECT COUNT(*) FROM \`Location\` WHERE \`isActive\` = 1) AS locations
+      FROM \`Order\`
+    `,
     prisma.order.groupBy({ by: ["status"], _count: { _all: true } }),
-    prisma.$queryRaw<Array<{ day: Date; orders: number; totalMinor: number | bigint }>>`
-      SELECT date_trunc('day', "createdAt") AS day,
-        COUNT(*)::int AS orders,
-        COALESCE(SUM("totalMinor"), 0)::bigint AS "totalMinor"
-      FROM "Order"
-      WHERE "createdAt" >= ${reportStart} AND "createdAt" < ${reportEnd}
-      GROUP BY date_trunc('day', "createdAt")
+    prisma.$queryRaw<Array<{ day: Date; orders: number | bigint; totalMinor: number | bigint }>>`
+      SELECT DATE(\`createdAt\`) AS day,
+        COUNT(*) AS orders,
+        COALESCE(SUM(\`totalMinor\`), 0) AS totalMinor
+      FROM \`Order\`
+      WHERE \`createdAt\` >= ${reportStart} AND \`createdAt\` < ${reportEnd}
+      GROUP BY DATE(\`createdAt\`)
       ORDER BY day ASC
     `,
-    prisma.$queryRaw<Array<{ day: Date; orders: number; totalMinor: number | bigint }>>`
-      SELECT sent.day, COUNT(*)::int AS orders,
-        COALESCE(SUM(sent."totalMinor"), 0)::bigint AS "totalMinor"
+    prisma.$queryRaw<Array<{ day: Date; orders: number | bigint; totalMinor: number | bigint }>>`
+      SELECT DATE(sent.createdAt) AS day, COUNT(*) AS orders,
+        COALESCE(SUM(orders.totalMinor), 0) AS totalMinor
       FROM (
-        SELECT DISTINCT ON (history."orderId")
-          date_trunc('day', history."createdAt") AS day,
-          history."orderId",
-          orders."totalMinor"
-        FROM "OrderStatusHistory" AS history
-        INNER JOIN "Order" AS orders ON orders.id = history."orderId"
-        WHERE history."next" = 'OUT_FOR_DELIVERY' AND history."createdAt" >= ${reportStart} AND history."createdAt" < ${reportEnd}
-        ORDER BY history."orderId", history."createdAt" ASC
+        SELECT \`orderId\`, MIN(\`createdAt\`) AS createdAt
+        FROM \`OrderStatusHistory\`
+        WHERE \`next\` = 'OUT_FOR_DELIVERY' AND \`createdAt\` >= ${reportStart} AND \`createdAt\` < ${reportEnd}
+        GROUP BY \`orderId\`
       ) AS sent
-      GROUP BY sent.day
-      ORDER BY sent.day ASC
+      INNER JOIN \`Order\` AS orders ON orders.id = sent.orderId
+      GROUP BY DATE(sent.createdAt)
+      ORDER BY day ASC
     `,
-    prisma.$queryRaw<Array<{ day: Date; orders: number; totalMinor: number | bigint }>>`
-      SELECT delivered.day, COUNT(*)::int AS orders,
-        COALESCE(SUM(delivered."totalMinor"), 0)::bigint AS "totalMinor"
+    prisma.$queryRaw<Array<{ day: Date; orders: number | bigint; totalMinor: number | bigint }>>`
+      SELECT DATE(delivered.createdAt) AS day, COUNT(*) AS orders,
+        COALESCE(SUM(orders.totalMinor), 0) AS totalMinor
       FROM (
-        SELECT DISTINCT ON (history."orderId")
-          date_trunc('day', history."createdAt") AS day,
-          history."orderId",
-          orders."totalMinor"
-        FROM "OrderStatusHistory" AS history
-        INNER JOIN "Order" AS orders ON orders.id = history."orderId"
-        WHERE history."next" = 'DELIVERED' AND history."createdAt" >= ${reportStart} AND history."createdAt" < ${reportEnd}
-        ORDER BY history."orderId", history."createdAt" ASC
+        SELECT \`orderId\`, MIN(\`createdAt\`) AS createdAt
+        FROM \`OrderStatusHistory\`
+        WHERE \`next\` = 'DELIVERED' AND \`createdAt\` >= ${reportStart} AND \`createdAt\` < ${reportEnd}
+        GROUP BY \`orderId\`
       ) AS delivered
-      GROUP BY delivered.day
-      ORDER BY delivered.day ASC
+      INNER JOIN \`Order\` AS orders ON orders.id = delivered.orderId
+      GROUP BY DATE(delivered.createdAt)
+      ORDER BY day ASC
     `,
   ]);
+  const summary = summaryRows[0];
 
   const days = Array.from({ length: 14 }, (_, index) => {
     const date = new Date(reportStart);
@@ -144,37 +165,37 @@ export async function getOrderReportSummary() {
   for (const row of createdByDay) {
     const index = dayIndexes.get(row.day.toLocaleDateString("sv-SE"));
     if (index !== undefined) {
-      days[index].orderCount = row.orders;
+      days[index].orderCount = Number(row.orders);
       days[index].orderValueMinor = Number(row.totalMinor);
     }
   }
   for (const row of sentByDay) {
     const index = dayIndexes.get(row.day.toLocaleDateString("sv-SE"));
     if (index !== undefined) {
-      days[index].sentOrders = row.orders;
+      days[index].sentOrders = Number(row.orders);
       days[index].sentValueMinor = Number(row.totalMinor);
     }
   }
   for (const row of deliveredByDay) {
     const index = dayIndexes.get(row.day.toLocaleDateString("sv-SE"));
     if (index !== undefined) {
-      days[index].deliveredOrders = row.orders;
+      days[index].deliveredOrders = Number(row.orders);
       days[index].deliveredValueMinor = Number(row.totalMinor);
     }
   }
   const todayKey = today.toLocaleDateString("sv-SE");
   const todayReport = days.find((day) => day.date.toLocaleDateString("sv-SE") === todayKey);
   return {
-    totalOrders,
-    todayOrders,
-    pendingOrders,
-    deliveringOrders,
-    deliveredOrders,
-    deliveredRevenueMinor: deliveredRevenue._sum.totalMinor ?? 0,
-    customers,
-    products,
-    categories,
-    locations,
+    totalOrders: Number(summary.totalOrders),
+    todayOrders: Number(summary.todayOrders),
+    pendingOrders: Number(summary.pendingOrders),
+    deliveringOrders: Number(summary.deliveringOrders),
+    deliveredOrders: Number(summary.deliveredOrders),
+    deliveredRevenueMinor: Number(summary.deliveredRevenueMinor),
+    customers: Number(summary.customers),
+    products: Number(summary.products),
+    categories: Number(summary.categories),
+    locations: Number(summary.locations),
     statusCounts: statusGroups.map((group) => ({ status: group.status, count: group._count._all })),
     todaySentOrders: todayReport?.sentOrders ?? 0,
     todayDeliveredRevenueMinor: todayReport?.deliveredValueMinor ?? 0,
@@ -244,7 +265,7 @@ export async function getDeliveryOverview() {
     }),
     prisma.order.findMany({
       where: {
-        status: { in: [OrderStatus.READY_FOR_DELIVERY, OrderStatus.DELIVERY_FAILED] },
+        status: { in: [OrderStatus.CONFIRMED, OrderStatus.READY_FOR_DELIVERY, OrderStatus.DELIVERY_FAILED] },
         assignment: null,
       },
       orderBy: { createdAt: "asc" },

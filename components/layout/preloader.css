@@ -1,0 +1,293 @@
+.ika-pre {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 2147483650;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #030306;
+    touch-action: none;
+    animation: ika-out .5s 3.75s cubic-bezier(.4, 0, .2, 1) forwards
+}
+
+body.Ika-preloader-active .Ika-header,
+body.Ika-preloader-active .Ika-mobile-menu,
+body.Ika-preloader-active .Ika-floating-panel,
+body.Ika-preloader-active .Ika-floating-whatsapp,
+body.Ika-preloader-active .Ika-bottom-nav,
+body.Ika-preloader-active .Ika-back-to-top,
+body:has(.ika-pre) .Ika-header,
+body:has(.ika-pre) .Ika-mobile-menu,
+body:has(.ika-pre) .Ika-floating-panel,
+body:has(.ika-pre) .Ika-floating-whatsapp,
+body:has(.ika-pre) .Ika-bottom-nav,
+body:has(.ika-pre) .Ika-back-to-top {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    z-index: -1 !important
+}
+
+body.Ika-preloader-active,
+body:has(.ika-pre) {
+    overflow: hidden;
+}
+
+.ika-pre[hidden] {
+    display: none
+}
+
+html:has(.ika-pre:not([hidden])) {
+    overflow: hidden
+}
+
+.ika-stage {
+    --s: min(82vw, 70vh, 480px);
+    position: relative;
+    width: var(--s);
+    height: var(--s);
+    animation: ika-lift .75s 2.9s cubic-bezier(.7, 0, .3, 1) forwards
+}
+
+.ika-stage>* {
+    position: absolute;
+    inset: 0
+}
+
+.ika-stage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    user-select: none
+}
+
+.ika-halo {
+    background: radial-gradient(circle at 30% 50%, #10c8ff30, transparent 55%), radial-gradient(circle at 70% 50%, #ff3fc430, transparent 55%);
+    opacity: 0;
+    animation: ika-fade .8s 1.5s ease forwards, ika-breathe 1.2s 2.3s ease-in-out infinite alternate
+}
+
+.ika-spark {
+    inset: 47% !important;
+    border-radius: 50%;
+    background: #bff4ff;
+    box-shadow: 0 0 18px 8px #16cfff99, 0 0 70px 30px #16cfff33;
+    opacity: 0;
+    animation: ika-spark .75s ease-out forwards
+}
+
+.ika-ring {
+    -webkit-mask: conic-gradient(from 255deg at 50% 48.3%, #000 var(--ika-a), transparent calc(var(--ika-a) + 30deg));
+    mask: conic-gradient(from 255deg at 50% 48.3%, #000 var(--ika-a), transparent calc(var(--ika-a) + 30deg));
+    animation: ika-sweep .95s .25s cubic-bezier(.6, 0, .2, 1) both
+}
+
+@property --ika-a {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 360deg
+}
+
+.ika-comet {
+    top: -1.7% !important;
+    transform-origin: 50% 50%;
+    opacity: 0;
+    animation: ika-orbit .95s .25s cubic-bezier(.6, 0, .2, 1) both
+}
+
+.ika-comet::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 13.2%;
+    width: 8px;
+    height: 8px;
+    margin: -4px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 12px 5px #35d4ff, 0 0 36px 14px #b35cff66
+}
+
+.ika-word {
+    clip-path: polygon(19.8% 29.1%, 75% 29.1%, 82.3% 41.5%, 82.3% 57%, 19.8% 57%);
+    animation: ika-word .7s 1s cubic-bezier(.16, 1, .3, 1) both
+}
+
+.ika-sushi {
+    clip-path: inset(58.6% calc(100% - var(--r)) 35% var(--l));
+    animation: ika-letter .6s cubic-bezier(.16, 1, .3, 1) both;
+    animation-delay: calc(1.4s + var(--d))
+}
+
+.ika-tag {
+    clip-path: inset(66.6% 25.8% 29.4% 25.9%);
+    animation: ika-fade .45s 1.8s ease both
+}
+
+.ika-disc {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 40vmax;
+    height: 40vmax;
+    margin: -20vmax;
+    border-radius: 50%;
+    background: linear-gradient(100deg, #0fb5f5 15%, #4f6cf0 38%, #8d55e6 55%, #f044bd 80%);
+    -webkit-mask: radial-gradient(closest-side, #000 72%, transparent);
+    mask: radial-gradient(closest-side, #000 72%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    animation: ika-burst .75s 2.9s cubic-bezier(.7, 0, .25, 1) forwards
+}
+
+@keyframes ika-sweep {
+    from {
+        --ika-a: -30deg
+    }
+
+    to {
+        --ika-a: 360deg
+    }
+}
+
+@keyframes ika-orbit {
+    from {
+        transform: rotate(-105deg);
+        opacity: 0
+    }
+
+    15%,
+    75% {
+        opacity: 1
+    }
+
+    to {
+        transform: rotate(255deg);
+        opacity: 0
+    }
+}
+
+@keyframes ika-spark {
+    from {
+        opacity: 0;
+        transform: scale(.2)
+    }
+
+    35% {
+        opacity: 1;
+        transform: scale(.6)
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.3)
+    }
+}
+
+@keyframes ika-word {
+    from {
+        opacity: 0;
+        transform: translateY(5%) scale(.97);
+        clip-path: polygon(19.8% 29.1%, 19.8% 29.1%, 19.8% 41.5%, 19.8% 57%, 19.8% 57%)
+    }
+
+    30% {
+        opacity: 1
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+        clip-path: polygon(19.8% 29.1%, 75% 29.1%, 82.3% 41.5%, 82.3% 57%, 19.8% 57%)
+    }
+}
+
+@keyframes ika-letter {
+    from {
+        opacity: 0;
+        transform: translateX(var(--x))
+    }
+
+    to {
+        opacity: 1;
+        transform: none
+    }
+}
+
+@keyframes ika-fade {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes ika-breathe {
+    to {
+        opacity: .55
+    }
+}
+
+@keyframes ika-lift {
+    to {
+        transform: scale(1.12);
+        filter: brightness(1.6)
+    }
+}
+
+@keyframes ika-burst {
+    from {
+        opacity: 0;
+        transform: scale(.3)
+    }
+
+    25% {
+        opacity: .85
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(5.2)
+    }
+}
+
+@keyframes ika-out {
+    to {
+        opacity: 0;
+        visibility: hidden
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .ika-pre {
+        animation: ika-out .25s .7s forwards
+    }
+
+    .ika-pre *,
+    .ika-pre *::after {
+        animation: none !important
+    }
+
+    .ika-ring {
+        -webkit-mask: none;
+        mask: none
+    }
+
+    .ika-halo {
+        opacity: 1
+    }
+
+    .ika-spark,
+    .ika-comet,
+    .ika-disc {
+        display: none
+    }
+}

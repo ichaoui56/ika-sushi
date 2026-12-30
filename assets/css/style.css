@@ -91,7 +91,7 @@ Sidebar heading:  22px 'Jost', sans-serif
 	--dark-secondary: #1f3844;
 	--white: #ffffff;
 	--color-primary: #EB0029;
-	--color-secondary: #f76e2a;
+	--color-secondary: #7b0ca3;
 	--color-heading: #04000b;
 	--color-paragraph: #666666;
 	--box-shadow-primary: -1px 3px 10px 0 rgba(0, 0, 0, 0.6);
@@ -2045,6 +2045,19 @@ button:hover::after {
 	-webkit-transform: translateY(-45%) skew(25deg) scale(1.2);
 	transform: translateY(-45%) skew(25deg) scale(1.2);
 	color: white;
+}
+
+button.Ika-floating-panel::after,
+button.Ika-floating-panel:hover::after,
+button.Ika-back-to-top::after,
+button.Ika-back-to-top:hover::after {
+	display: none;
+	content: none;
+	width: 0;
+	height: 0;
+	background: transparent;
+	-webkit-transform: none;
+	transform: none;
 }
 
 button i {

@@ -27,6 +27,7 @@ export function CartDrawer() {
   useEffect(() => {
     if (!isOpen) return;
     const previousOverflow = document.body.style.overflow;
+    document.body.classList.add("Ika-cart-drawer-open");
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = "hidden";
@@ -36,6 +37,7 @@ export function CartDrawer() {
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
+      document.body.classList.remove("Ika-cart-drawer-open");
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
       previousFocusRef.current?.focus();

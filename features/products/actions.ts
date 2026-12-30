@@ -1,7 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "../../lib/prisma";
+import { CACHE_TAGS } from "../../lib/cache-tags";
 import { requirePermission } from "../../lib/auth/permissions";
 import { deleteImage, parsePinataImageUrl } from "../../lib/pinata/client";
 import { localImageUrlForCid } from "../../lib/image-url";
@@ -85,6 +86,7 @@ export async function createProduct(input: unknown): Promise<MutationResult> {
   revalidatePath("/food-menu");
   revalidatePath("/");
   revalidatePath("/admin/products");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Product created." };
 }
 
@@ -135,6 +137,7 @@ export async function updateProduct(input: unknown): Promise<MutationResult> {
   revalidatePath("/food-menu");
   revalidatePath("/");
   revalidatePath("/admin/products");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Product updated." };
 }
 
@@ -153,6 +156,7 @@ export async function deleteProduct(productId: string): Promise<MutationResult> 
   revalidatePath("/food-menu");
   revalidatePath("/");
   revalidatePath("/admin/products");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Product deleted." };
 }
 
@@ -181,6 +185,7 @@ export async function attachProductImage(productId: string, imageUrl: string): P
   revalidatePath("/admin/products");
   revalidatePath("/food-menu");
   revalidatePath("/food-menu");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Image uploaded." };
 }
 
@@ -207,6 +212,7 @@ export async function setPrimaryProductImage(imageId: string): Promise<MutationR
   revalidatePath("/admin/products");
   revalidatePath("/food-menu");
   revalidatePath("/food-menu");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Cover image updated." };
 }
 
@@ -234,5 +240,6 @@ export async function deleteProductImage(imageId: string): Promise<MutationResul
   revalidatePath("/admin/products");
   revalidatePath("/food-menu");
   revalidatePath("/food-menu");
+  revalidateTag(CACHE_TAGS.storefront);
   return { success: true, message: "Image deleted." };
 }

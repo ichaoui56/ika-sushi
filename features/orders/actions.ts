@@ -238,7 +238,7 @@ export async function createCheckoutOrder(input: unknown): Promise<CheckoutResul
           lineTotalMinor,
         })),
       };
-    }, { isolationLevel: "Serializable" });
+    }, { isolationLevel: "Serializable", timeout: 15_000 });
 
     revalidatePath("/admin/orders");
     revalidatePath("/orders");
@@ -267,14 +267,49 @@ export async function createCheckoutOrder(input: unknown): Promise<CheckoutResul
 }
 
 const allowedTransitions: Partial<Record<OrderStatus, OrderStatus[]>> = {
-  PENDING: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
-  CONFIRMED: [OrderStatus.PREPARING, OrderStatus.CANCELLED],
-  PREPARING: [OrderStatus.READY_FOR_DELIVERY, OrderStatus.CANCELLED],
-  READY_FOR_DELIVERY: [OrderStatus.ASSIGNED, OrderStatus.CANCELLED],
+  PENDING: [OrderStatus.CANCELLED],
+  CONFIRMED: [OrderStatus.CANCELLED],
+  PREPARING: [OrderStatus.CANCELLED],
+  READY_FOR_DELIVERY: [OrderStatus.OUT_FOR_DELIVERY, OrderStatus.CANCELLED],
   ASSIGNED: [OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERY_FAILED],
   OUT_FOR_DELIVERY: [OrderStatus.DELIVERED, OrderStatus.DELIVERY_FAILED],
   DELIVERY_FAILED: [OrderStatus.ASSIGNED, OrderStatus.CANCELLED],
 };
+
+export async function confirmOrder(orderId: string) {
+  const parsed = z.string().trim().min(1).safeParse(orderId);
+  if (!parsed.success) return { success: false, message: "Choose a valid order." };
+  const actor = await requirePermission("MANAGE_ORDERS");
+
+  try {
+    await prisma.$transaction(async (transaction) => {
+      const updated = await transaction.order.updateMany({
+        where: { id: parsed.data, status: OrderStatus.PENDING },
+        data: { status: OrderStatus.CONFIRMED },
+      });
+      if (updated.count !== 1) {
+        const order = await transaction.order.findUnique({ where: { id: parsed.data }, select: { status: true } });
+        if (!order) throw new Error("This order could not be found.");
+        if (order.status === OrderStatus.CONFIRMED) throw new Error("This order has already been confirmed.");
+        throw new Error("Only pending orders can be confirmed.");
+      }
+      await transaction.orderStatusHistory.create({
+        data: {
+          orderId: parsed.data,
+          previous: OrderStatus.PENDING,
+          next: OrderStatus.CONFIRMED,
+          changedById: actor.id,
+        },
+      });
+    }, { isolationLevel: "Serializable" });
+  } catch (error) {
+    return { success: false, message: error instanceof Error ? error.message : "Unable to confirm this order." };
+  }
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/orders");
+  return { success: true, message: "Order confirmed." };
+}
 
 export async function updateOrderStatus(orderId: string, nextStatus: OrderStatus, note?: string) {
   const parsed = z.object({
@@ -305,6 +340,9 @@ export async function updateOrderStatus(orderId: string, nextStatus: OrderStatus
     if (!assignment) return { success: false, message: "Order not assigned to this delivery account." };
   } else {
     await requirePermission("MANAGE_ORDERS");
+    if (parsed.data.nextStatus !== OrderStatus.CANCELLED) {
+      return { success: false, message: "Use the confirmation and delivery assignment actions to move this order forward." };
+    }
   }
 
   if (parsed.data.nextStatus === OrderStatus.CANCELLED && !parsed.data.note?.trim()) {
@@ -354,6 +392,10 @@ export async function getAdminOrderDetailAction(orderId: string) {
         orderBy: { createdAt: "desc" },
         include: { changedBy: { select: { name: true, role: true } } },
       },
+      assignmentHistory: {
+        orderBy: { createdAt: "desc" },
+        include: { changedBy: { select: { name: true } } },
+      },
       assignment: { include: { deliveryPerson: { select: { id: true, name: true, phone: true } } } },
     },
   });
@@ -382,13 +424,24 @@ export async function getAdminOrderDetailAction(orderId: string) {
       unitPriceMinor: item.unitPriceMinor,
       lineTotalMinor: item.lineTotalMinor,
     })),
-    history: order.statusHistory.map((entry) => ({
-      status: entry.next,
-      previous: entry.previous,
-      note: entry.note,
-      createdAt: entry.createdAt.toISOString(),
-      changedBy: entry.changedBy?.name ?? null,
-    })),
+    history: [
+      ...order.statusHistory.map((entry) => ({
+        status: entry.next,
+        previous: entry.previous,
+        note: entry.note,
+        createdAt: entry.createdAt.toISOString(),
+        changedBy: entry.changedBy?.name ?? null,
+      })),
+      ...order.assignmentHistory
+        .filter((assignment) => !order.statusHistory.some((entry) => entry.next === OrderStatus.ASSIGNED && Math.abs(entry.createdAt.getTime() - assignment.createdAt.getTime()) < 1000))
+        .map((assignment) => ({
+          status: OrderStatus.ASSIGNED,
+          previous: null,
+          note: assignment.note,
+          createdAt: assignment.createdAt.toISOString(),
+          changedBy: assignment.changedBy?.name ?? null,
+        })),
+    ].sort((first, second) => second.createdAt.localeCompare(first.createdAt)),
     deliveryPerson: order.assignment?.deliveryPerson ?? null,
   };
 }
@@ -422,6 +475,10 @@ export async function lookupTrackedOrder(input: unknown) {
         orderBy: { createdAt: "asc" },
         select: { next: true, createdAt: true },
       },
+      assignmentHistory: {
+        orderBy: { createdAt: "asc" },
+        select: { createdAt: true },
+      },
     },
   });
   if (!order) return { success: false as const, message: "We couldn’t find an order with those details." };
@@ -439,10 +496,18 @@ export async function lookupTrackedOrder(input: unknown) {
       currency: order.currency,
       estimatedMinutes: order.location.estimatedMinutes,
       items: order.items,
-      history: order.statusHistory.map((entry) => ({
-        status: entry.next,
-        createdAt: entry.createdAt.toISOString(),
-      })),
+      history: [
+        ...order.statusHistory.map((entry) => ({
+          status: entry.next,
+          createdAt: entry.createdAt.toISOString(),
+        })),
+        ...order.assignmentHistory
+          .filter((assignment) => !order.statusHistory.some((entry) => entry.next === OrderStatus.ASSIGNED && Math.abs(entry.createdAt.getTime() - assignment.createdAt.getTime()) < 1000))
+          .map((assignment) => ({
+            status: OrderStatus.ASSIGNED,
+            createdAt: assignment.createdAt.toISOString(),
+          })),
+      ].sort((first, second) => first.createdAt.localeCompare(second.createdAt)),
     },
   };
 }
@@ -475,6 +540,7 @@ export async function assignDeliveryOrders(input: unknown) {
         include: { assignment: true },
       });
       const assignableStatuses: OrderStatus[] = [
+        OrderStatus.CONFIRMED,
         OrderStatus.READY_FOR_DELIVERY,
         OrderStatus.ASSIGNED,
         OrderStatus.DELIVERY_FAILED,
@@ -483,11 +549,14 @@ export async function assignDeliveryOrders(input: unknown) {
         orders.length !== parsed.data.orderIds.length ||
         orders.some((order) => !assignableStatuses.includes(order.status))
       ) {
-        throw new Error("Only ready or failed orders can be assigned.");
+        throw new Error("Confirm the order before assigning a delivery person.");
       }
 
       for (const order of orders) {
         const previousPersonId = order.assignment?.deliveryPersonId ?? null;
+        if (order.status === OrderStatus.CONFIRMED && previousPersonId) {
+          throw new Error("This confirmed order already has a delivery assignment.");
+        }
         if (previousPersonId === deliveryPerson.id) continue;
         newlyAssignedOrders.push({ id: order.id, reference: order.reference });
 
@@ -512,13 +581,17 @@ export async function assignDeliveryOrders(input: unknown) {
             note: parsed.data.note,
           },
         });
-        if (order.status !== OrderStatus.ASSIGNED) {
-          await transaction.order.update({ where: { id: order.id }, data: { status: OrderStatus.ASSIGNED } });
+        if (order.status !== OrderStatus.READY_FOR_DELIVERY) {
+          const updated = await transaction.order.updateMany({
+            where: { id: order.id, status: order.status },
+            data: { status: OrderStatus.READY_FOR_DELIVERY },
+          });
+          if (updated.count !== 1) throw new Error("The order changed; refresh and try again.");
           await transaction.orderStatusHistory.create({
             data: {
               orderId: order.id,
               previous: order.status,
-              next: OrderStatus.ASSIGNED,
+              next: OrderStatus.READY_FOR_DELIVERY,
               changedById: actor.id,
             },
           });
@@ -548,5 +621,5 @@ export async function assignDeliveryOrders(input: unknown) {
   revalidatePath("/admin/delivery");
   revalidatePath("/delivery");
   revalidatePath("/admin/orders");
-  return { success: true, message: "Delivery assignments updated." };
+  return { success: true, message: "Delivery person assigned. Order ready for delivery." };
 }
