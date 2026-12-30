@@ -35,7 +35,7 @@ export interface HeroSlideContent {
   };
 }
 
-export default function HeroSection({ slides = [], isAuthenticated = false }: { slides?: HeroSlideContent[]; isAuthenticated?: boolean }) {
+export default function HeroSection({ slides = [], isAuthenticated = false, todayHours = "" }: { slides?: HeroSlideContent[]; isAuthenticated?: boolean; todayHours?: string }) {
   const [index, setIndex] = useState(0);
   const { cartCount } = useStore();
   const slide = slides[index] ?? slides[0];
@@ -114,8 +114,7 @@ export default function HeroSection({ slides = [], isAuthenticated = false }: { 
 
         <div className="ikh-mobile-footer">
           <span>Livraison offerte</span>
-          <strong>Ouvert · 11:30–00:40</strong>
-          <p><b>★</b> 4.9 sur Google · plus de 1 700 avis</p>
+          <strong>{todayHours || "Horaires du jour"}</strong>
         </div>
 
         {slides.length > 1 && (

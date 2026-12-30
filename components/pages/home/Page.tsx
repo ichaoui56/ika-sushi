@@ -6,6 +6,7 @@ import HeroSection from "./sections/HeroSection";
 import ValidthemeShopAreaSection from "./sections/ValidthemeShopAreaSection";
 import { getHomeStorefrontData } from "../../store/storefront-data";
 import { getCurrentUser } from "../../../lib/auth/session";
+import { getPublicOpeningHours } from "../../../lib/store-hours";
 
 export default async function Page() {
   let storefront;
@@ -16,13 +17,29 @@ export default async function Page() {
     storefront = { categories: [], products: [], heroSlides: [], bestSellers: [], promotions: [] };
   }
   const currentUser = await getCurrentUser();
+  const openingHours = await getPublicOpeningHours();
+  const now = new Date();
+  const dateLabel = new Intl.DateTimeFormat("fr-MA", {
+    timeZone: "Africa/Casablanca",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(now);
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Casablanca",
+    weekday: "long",
+  }).format(now).toLowerCase() as keyof typeof openingHours.days;
+  const today = openingHours.days[weekday];
+  const todayHours = today.open
+    ? `${dateLabel} · Ouvert · ${today.start}–${today.end}`
+    : `${dateLabel} · Fermé aujourd'hui`;
 
   return (
     <LegacyPage dark>
       <Preloader />
       <SiteHeader />
       <main>
-        <HeroSection slides={storefront.heroSlides} isAuthenticated={Boolean(currentUser)} />
+        <HeroSection slides={storefront.heroSlides} isAuthenticated={Boolean(currentUser)} todayHours={todayHours} />
         <ValidthemeShopAreaSection products={storefront.products} categories={storefront.categories} />
 
         <section className="Ika-promo-banner" aria-labelledby="Ika-promo-title">
