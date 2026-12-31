@@ -131,20 +131,20 @@ export default function ValidthemeShopAreaSection({
       const bandCenter = (bandTop + bandBottom) / 2;
       let mostVisible: { categoryId: string; overlap: number; centerDistance: number } | null = null;
 
-      categories.forEach((category) => {
+      for (const category of categories) {
         const section = document.getElementById(`Ika-menu-${category.id}`);
-        if (!section) return;
+        if (!section) continue;
 
         const rect = section.getBoundingClientRect();
         const overlap = Math.max(0, Math.min(rect.bottom, bandBottom) - Math.max(rect.top, bandTop));
-        if (overlap === 0) return;
+        if (overlap === 0) continue;
 
         const sectionCenter = (rect.top + rect.bottom) / 2;
         const centerDistance = Math.abs(sectionCenter - bandCenter);
         if (!mostVisible || overlap > mostVisible.overlap || (overlap === mostVisible.overlap && centerDistance < mostVisible.centerDistance)) {
           mostVisible = { categoryId: category.id, overlap, centerDistance };
         }
-      });
+      }
 
       if (mostVisible) setActiveCategory(mostVisible.categoryId);
     };
