@@ -96,7 +96,8 @@ body {
 .legacy-page,
 main,
 #root,
-#__next {
+#__next,
+#ika-app-root {
   max-width: 100%;
   min-width: 0;
 }
@@ -10098,14 +10099,14 @@ check
 }
 
 .validtheme-shop-area.Ika-full-menu .Ika-menu-search-field > i {
-  color: #4ed9c1;
+  color: #ffffff;
 }
 
 .validtheme-shop-area.Ika-full-menu .Ika-menu-search-submit {
-  border-color: #4ed9c1 !important;
+  border-color: #ffffff !important;
   border-radius: 12px;
   color: #08201f;
-  background: #4ed9c1 !important;
+  background: #801dbc !important;
   box-shadow: 0 5px 16px rgba(78, 217, 193, 0.2);
 }
 
@@ -10781,7 +10782,7 @@ check
   }
 
   .Ika-full-menu .Ika-home-product-card .Ika-product-price strong{
-    font-size:15px!important;
+    font-size:26px!important;
   }
 
   .Ika-full-menu .Ika-home-product-card .Ika-card-add{

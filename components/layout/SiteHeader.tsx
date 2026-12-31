@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useStore } from "../store/StoreProvider";
 import { LanguageSwitcher } from "../i18n/LocaleProvider";
+import { IkaSidebar } from "./IkaSidebar";
 
 const links = [
   { label: "Home", href: "/" },
@@ -233,51 +234,9 @@ export function SiteHeader() {
         </div>
       </header>
 
-      <div className={`Ika-mobile-menu${menuOpen ? " is-open" : ""}`} id="Ika-mobile-menu" aria-hidden={!menuOpen}>
-        <div className="Ika-mobile-menu-top">
-          <span className="Ika-mobile-eyebrow">Good food, good mood</span>
-          <img className="Ika-mobile-mark" src="/logo.png" alt="IKA Sushi" width="120" height="120" />
-          <button type="button" className="Ika-mobile-menu-close" aria-label="Close navigation menu" onClick={closeMenu}>
-            <i className="fas fa-times" aria-hidden="true" />
-          </button>
-        </div>
-        <nav aria-label="Mobile navigation">
-          {links.map((link, index) => {
-            const active = isPrimaryLinkActive(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={active ? "is-active" : undefined}
-                aria-current={active ? "page" : undefined}
-                onClick={closeMenu}
-                tabIndex={menuOpen ? 0 : -1}
-                style={{ "--menu-index": index } as CSSProperties}
-              >
-                <span className="Ika-mobile-link-number">{String(index + 1).padStart(2, "0")}</span>
-                <span>{link.label}</span>
-                <i className="fas fa-arrow-right" aria-hidden="true" />
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="Ika-mobile-shortcuts">
-          <Link href="/wishlist" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}>
-            <i className="far fa-heart" aria-hidden="true" />
-            Wishlist <CountBadge count={wishlistCount} />
-          </Link>
-          <Link href="/account" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}>
-            <i className="far fa-user" aria-hidden="true" />
-            My account
-          </Link>
-          <Link href="/cart" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}>
-            <i className="far fa-shopping-bag" aria-hidden="true" />
-            Cart <CountBadge count={cartCount} animateOnIncrease />
-          </Link>
-        </div>
-        <div className="Ika-mobile-language"><LanguageSwitcher /></div>
-        <p className="Ika-mobile-tagline">Made fresh. Shared with love.</p>
-      </div>
+      <IkaSidebar open={menuOpen} onClose={closeMenu}>
+        {/* <LanguageSwitcher /> */}
+      </IkaSidebar>
       {menuOpen && <button type="button" className="Ika-menu-scrim" aria-label="Close navigation menu" onClick={closeMenu} />}
 
       {!menuOpen && <a

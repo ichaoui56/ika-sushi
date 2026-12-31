@@ -1,6 +1,6 @@
 "use client";
 
-import { CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { preload } from "react-dom";
 import "./preloader.css";
 
@@ -21,7 +21,25 @@ const SUSHI = [
 // Resets on every page refresh; only prevents a replay during in-site navigation
 let played = false;
 
+const RootPreloaderContext = createContext(false);
+
+export function PreloaderRoot({ children }: { children: ReactNode }) {
+  return (
+    <RootPreloaderContext.Provider value>
+      <div id="ika-app-root" inert>{children}</div>
+      <PreloaderOverlay />
+    </RootPreloaderContext.Provider>
+  );
+}
+
 export function Preloader() {
+  const isHostedAtRoot = useContext(RootPreloaderContext);
+  if (isHostedAtRoot) return null;
+
+  return <PreloaderOverlay />;
+}
+
+function PreloaderOverlay() {
   const root = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(() => played);
 
@@ -35,6 +53,8 @@ export function Preloader() {
     const finish = () => {
       played = true;
       document.body.classList.remove("Ika-preloader-active");
+      const appRoot = document.getElementById("ika-app-root");
+      if (appRoot) appRoot.inert = false;
       setDone(true);
     };
     // Remove the loader only when its final (exit) animation has ended

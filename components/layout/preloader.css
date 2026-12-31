@@ -4,7 +4,7 @@
     width: 100vw;
     height: 100vh;
     height: 100dvh;
-    z-index: 2147483650;
+    z-index: 2147483647;
     isolation: isolate;
     display: grid;
     place-items: center;
@@ -16,12 +16,14 @@
 
 body.Ika-preloader-active .Ika-header,
 body.Ika-preloader-active .Ika-mobile-menu,
+body.Ika-preloader-active .ikh-mobile-topbar,
 body.Ika-preloader-active .Ika-floating-panel,
 body.Ika-preloader-active .Ika-floating-whatsapp,
 body.Ika-preloader-active .Ika-bottom-nav,
 body.Ika-preloader-active .Ika-back-to-top,
 body:has(.ika-pre) .Ika-header,
 body:has(.ika-pre) .Ika-mobile-menu,
+body:has(.ika-pre) .ikh-mobile-topbar,
 body:has(.ika-pre) .Ika-floating-panel,
 body:has(.ika-pre) .Ika-floating-whatsapp,
 body:has(.ika-pre) .Ika-bottom-nav,

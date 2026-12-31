@@ -8,6 +8,7 @@ import { StoreFeedback } from "../components/store/StoreFeedback";
 import { CartDrawer } from "../components/store/CartDrawer";
 import { LocaleProvider } from "../components/i18n/LocaleProvider";
 import { ServiceWorkerRegistration } from "../components/layout/ServiceWorkerRegistration";
+import { PreloaderRoot } from "../components/layout/Preloader";
 import { isStoreOpenNow } from "../lib/store-hours";
 
 const stylesheets = [
@@ -61,15 +62,17 @@ export default async function RootLayout({
         <link rel="stylesheet" href="/style.css" />
       </head>
       <body>
-        <LocaleProvider>
-          <StoreProvider>
-            {children}
-            <StorefrontInteractionBridge />
-            <ServiceWorkerRegistration />
-            <StoreFeedback />
-            <CartDrawer />
-          </StoreProvider>
-        </LocaleProvider>
+        <PreloaderRoot>
+          <LocaleProvider>
+            <StoreProvider>
+              {children}
+              <StorefrontInteractionBridge />
+              <ServiceWorkerRegistration />
+              <StoreFeedback />
+              <CartDrawer />
+            </StoreProvider>
+          </LocaleProvider>
+        </PreloaderRoot>
       </body>
     </html>
   );

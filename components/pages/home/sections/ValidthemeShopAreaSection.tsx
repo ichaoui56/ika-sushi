@@ -20,6 +20,9 @@ export default function ValidthemeShopAreaSection({
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const activeCategoryRef = useRef<string>(categories[0]?.id ?? "");
+  const manualCategoryNavigationRef = useRef(false);
+  const manualCategoryNavigationTimerRef = useRef<number | null>(null);
+  const syncActiveCategoryRef = useRef<() => void>(() => {});
   const categoryNavRef = useRef<HTMLElement>(null);
   const searchFormRef = useRef<HTMLFormElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -79,6 +82,24 @@ export default function ValidthemeShopAreaSection({
     });
   };
 
+  const finishManualCategoryNavigation = () => {
+    manualCategoryNavigationRef.current = false;
+    if (manualCategoryNavigationTimerRef.current !== null) {
+      window.clearTimeout(manualCategoryNavigationTimerRef.current);
+      manualCategoryNavigationTimerRef.current = null;
+    }
+    syncActiveCategoryRef.current();
+  };
+
+  const beginManualCategoryNavigation = (categoryId: string) => {
+    manualCategoryNavigationRef.current = true;
+    if (manualCategoryNavigationTimerRef.current !== null) {
+      window.clearTimeout(manualCategoryNavigationTimerRef.current);
+    }
+    manualCategoryNavigationTimerRef.current = window.setTimeout(finishManualCategoryNavigation, 250);
+    setActiveCategory(categoryId);
+  };
+
   const navigateToProduct = (product: CatalogProduct) => {
     const category = categories.find((item) => product.categories.includes(item.id));
     if (!category) return;
@@ -89,7 +110,7 @@ export default function ValidthemeShopAreaSection({
 
     setSearchOpen(false);
     setSearchQuery("");
-    setActiveCategory(category.id);
+    beginManualCategoryNavigation(category.id);
     window.history.pushState(null, "", `#${targetId}`);
     target.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
@@ -98,36 +119,105 @@ export default function ValidthemeShopAreaSection({
   };
 
   useEffect(() => {
+    let observer: IntersectionObserver | null = null;
     let frame: number | null = null;
 
     const updateActiveCategory = () => {
-      frame = null;
-      const marker = (categoryNavRef.current?.getBoundingClientRect().bottom ?? 120) + 20;
-      let nextCategory: string = categories[0]?.id ?? "";
+      if (manualCategoryNavigationRef.current) return;
 
-      for (const category of categories) {
+      const viewportHeight = window.innerHeight;
+      const bandTop = viewportHeight * 0.35;
+      const bandBottom = viewportHeight * 0.65;
+      const bandCenter = (bandTop + bandBottom) / 2;
+      let mostVisible: { categoryId: string; overlap: number; centerDistance: number } | null = null;
+
+      categories.forEach((category) => {
         const section = document.getElementById(`Ika-menu-${category.id}`);
-        if (!section) continue;
-        if (section.getBoundingClientRect().top > marker) break;
-        nextCategory = category.id;
+        if (!section) return;
+
+        const rect = section.getBoundingClientRect();
+        const overlap = Math.max(0, Math.min(rect.bottom, bandBottom) - Math.max(rect.top, bandTop));
+        if (overlap === 0) return;
+
+        const sectionCenter = (rect.top + rect.bottom) / 2;
+        const centerDistance = Math.abs(sectionCenter - bandCenter);
+        if (!mostVisible || overlap > mostVisible.overlap || (overlap === mostVisible.overlap && centerDistance < mostVisible.centerDistance)) {
+          mostVisible = { categoryId: category.id, overlap, centerDistance };
+        }
+      });
+
+      if (mostVisible) setActiveCategory(mostVisible.categoryId);
+    };
+
+    syncActiveCategoryRef.current = updateActiveCategory;
+
+    const observeSections = () => {
+      observer?.disconnect();
+
+      const viewportHeight = window.innerHeight;
+      const bandTop = Math.round(viewportHeight * 0.35);
+      const bandBottom = Math.round(viewportHeight * 0.65);
+      observer = new IntersectionObserver(() => {
+        updateActiveCategory();
+      }, {
+        rootMargin: `-${bandTop}px 0px -${viewportHeight - bandBottom}px 0px`,
+        threshold: 0,
+      });
+
+      categories.forEach((category) => {
+        const section = document.getElementById(`Ika-menu-${category.id}`);
+        if (section) observer?.observe(section);
+      });
+    };
+
+    const scheduleActiveUpdate = () => {
+      if (manualCategoryNavigationRef.current || frame !== null) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = null;
+        updateActiveCategory();
+      });
+    };
+
+    const resumeAfterManualScroll = () => {
+      if (!manualCategoryNavigationRef.current) return;
+      if (manualCategoryNavigationTimerRef.current !== null) {
+        window.clearTimeout(manualCategoryNavigationTimerRef.current);
       }
-
-      setActiveCategory(nextCategory);
+      manualCategoryNavigationTimerRef.current = window.setTimeout(finishManualCategoryNavigation, 180);
     };
 
-    const scheduleUpdate = () => {
-      if (frame !== null) return;
-      frame = window.requestAnimationFrame(updateActiveCategory);
+    const handleScroll = () => {
+      if (manualCategoryNavigationRef.current) {
+        resumeAfterManualScroll();
+      } else {
+        scheduleActiveUpdate();
+      }
     };
 
-    scheduleUpdate();
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate);
+    const handleScrollEnd = () => {
+      if (manualCategoryNavigationRef.current) finishManualCategoryNavigation();
+    };
+
+    observeSections();
+    scheduleActiveUpdate();
+    window.addEventListener("resize", () => {
+      observeSections();
+      scheduleActiveUpdate();
+    });
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scrollend", handleScrollEnd);
 
     return () => {
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
+      observer?.disconnect();
       if (frame !== null) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scrollend", handleScrollEnd);
+      if (manualCategoryNavigationTimerRef.current !== null) {
+        window.clearTimeout(manualCategoryNavigationTimerRef.current);
+        manualCategoryNavigationTimerRef.current = null;
+      }
+      manualCategoryNavigationRef.current = false;
+      syncActiveCategoryRef.current = () => {};
     };
   }, [categories]);
 
@@ -282,7 +372,7 @@ export default function ValidthemeShopAreaSection({
               href="#Ika-full-menu-title"
               onClick={(event) => {
                 event.preventDefault();
-                setActiveCategory(categories[0]?.id ?? "all");
+                beginManualCategoryNavigation(categories[0]?.id ?? "all");
                 document.getElementById("Ika-full-menu-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
             >
@@ -302,7 +392,7 @@ export default function ValidthemeShopAreaSection({
                     event.preventDefault();
                     const target = document.getElementById(`Ika-menu-${category.id}`);
                     if (!target) return;
-                    setActiveCategory(category.id);
+                    beginManualCategoryNavigation(category.id);
                     window.history.pushState(null, "", `#Ika-menu-${category.id}`);
                     target.scrollIntoView({
                       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
@@ -325,6 +415,7 @@ export default function ValidthemeShopAreaSection({
               <section
                 className="Ika-menu-category"
                 id={`Ika-menu-${category.id}`}
+                data-category-id={category.id}
                 key={category.id}
                 aria-labelledby={titleId}
               >

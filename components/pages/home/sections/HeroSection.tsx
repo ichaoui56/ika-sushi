@@ -44,10 +44,23 @@ export default function HeroSection({ slides = [], isAuthenticated = false, toda
   return (
     <>
       <div className="ikh-mobile-topbar">
+        <button
+          type="button"
+          className="ikh-mobile-menu"
+          aria-label="Ouvrir le menu"
+          onClick={() => window.dispatchEvent(new Event("Ika:open-navigation-panel"))}
+        >
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
         <Link className="ikh-mobile-brand" href="/" aria-label="IKA Sushi home">
           <Image src="/logo.png" alt="IKA Sushi" width="120" height="120" priority />
         </Link>
         <div className="ikh-mobile-top-actions">
+          <Link className="ikh-mobile-account" href="/account" aria-label="Ouvrir mon compte">
+            <i className="far fa-user" aria-hidden="true" />
+          </Link>
           {/* <div className="ikh-mobile-location">
             <LanguageSwitcher />
           </div> */}
@@ -60,16 +73,6 @@ export default function HeroSection({ slides = [], isAuthenticated = false, toda
           >
             <i className="fas fa-shopping-bag" aria-hidden="true" />
             {cartCount > 0 && <span className="ikh-mobile-cart-count" key={cartCount} aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
-          </button>
-          <button
-            type="button"
-            className="ikh-mobile-menu"
-            aria-label="Ouvrir le menu"
-            onClick={() => window.dispatchEvent(new Event("Ika:open-navigation-panel"))}
-          >
-            <span aria-hidden="true" />
-            <span aria-hidden="true" />
-            <span aria-hidden="true" />
           </button>
         </div>
       </div>
