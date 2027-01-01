@@ -80,6 +80,12 @@ Sidebar heading:  22px 'Jost', sans-serif
   --Ika-cream: #fbf8f0;
 }
 
+.Ika-icon-outline {
+  box-sizing: border-box;
+  border: 1px solid #e8e5de !important;
+  border-radius: 9px !important;
+}
+
 html,
 body {
   width: 100%;

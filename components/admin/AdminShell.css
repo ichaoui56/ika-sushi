@@ -54,14 +54,6 @@
   border-bottom: 1px solid rgba(255, 255, 255, .1);
 }
 
-.Ika-admin-brand-row.has-notifications {
-  justify-content: space-between;
-}
-
-.Ika-admin-brand-row.has-notifications .Ika-admin-brand img.is-full-logo {
-  width: 130px;
-}
-
 .Ika-admin-brand {
   position: relative;
   min-width: 0;
@@ -108,23 +100,23 @@
   padding: 0;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, .2);
+  border: 1px solid #e5e2dc;
   border-radius: 5px;
-  color: #e7f2ef;
-  background: rgba(255, 255, 255, .08);
+  color: var(--admin-teal);
+  background: #fff;
   font-size: 13px;
   cursor: pointer;
 }
 
 .Ika-admin-notification-trigger:hover,
 .Ika-admin-notification-trigger:focus-visible {
-  border-color: rgba(255, 255, 255, .45);
-  color: #fff;
-  background: rgba(255, 255, 255, .16);
+  border-color: #b7d4ca;
+  color: var(--admin-teal-soft);
+  background: #f3f8f5;
 }
 
 .Ika-admin-notification-trigger:focus-visible {
-  outline: 2px solid #d5f1e7;
+  outline: 2px solid var(--admin-mint);
   outline-offset: 2px;
 }
 
@@ -149,7 +141,7 @@
 .Ika-admin-notification-preview {
   position: absolute;
   top: calc(100% + 10px);
-  left: 0;
+  right: 0;
   z-index: 45;
   width: 330px;
   max-height: min(520px, calc(100vh - 100px));

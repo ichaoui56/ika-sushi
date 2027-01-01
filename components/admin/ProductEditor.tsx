@@ -525,7 +525,7 @@ export default function ProductEditor({
                     Set as cover
                   </button>
                 )}
-                <button type="button" className="Ika-product-image-delete" aria-label="Delete image" disabled={pending} onClick={() => void removeImage(image.id)}>
+                <button type="button" className="Ika-product-image-delete Ika-icon-outline" aria-label="Delete image" disabled={pending} onClick={() => void removeImage(image.id)}>
                   <i className="fas fa-times" aria-hidden="true" />
                 </button>
               </div>
@@ -545,7 +545,7 @@ export default function ProductEditor({
                 ) : (
                   <button type="button" className="Ika-product-image-primary-toggle" onClick={() => setCoverImageId(image.id)}>Set as cover</button>
                 )}
-                <button type="button" className="Ika-product-image-delete" aria-label={`Remove ${image.file.name}`} onClick={() => removeStagedImage(image.id)}>
+                <button type="button" className="Ika-product-image-delete Ika-icon-outline" aria-label={`Remove ${image.file.name}`} onClick={() => removeStagedImage(image.id)}>
                   <i className="fas fa-times" aria-hidden="true" />
                 </button>
               </div>

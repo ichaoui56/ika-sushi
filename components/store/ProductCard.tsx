@@ -301,7 +301,7 @@ export function ProductCard({ product, removable = false, className = "", cartLa
           onPointerUp={handleDragEnd}
           onPointerCancel={handleDragEnd}
         />
-        <button type="button" className="ika-pd-close" aria-label={translate("Close product details", locale)} onClick={closeDetails}>
+        <button type="button" className="ika-pd-close Ika-icon-outline" aria-label={translate("Close product details", locale)} onClick={closeDetails}>
           <i className="fas fa-times" aria-hidden="true" />
         </button>
 

@@ -219,7 +219,7 @@ export function SiteHeader() {
               <i className="far fa-user" aria-hidden="true" />
             </Link>
             <button
-              className={`Ika-menu-toggle${menuOpen ? " is-open" : ""}`}
+              className={`Ika-menu-toggle Ika-icon-outline${menuOpen ? " is-open" : ""}`}
               type="button"
               aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={menuOpen}

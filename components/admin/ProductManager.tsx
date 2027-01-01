@@ -126,7 +126,7 @@ function ProductDrawer({
       <aside className="Ika-product-drawer" role="dialog" aria-modal="true" aria-labelledby="Ika-product-drawer-title">
         <header className="Ika-product-drawer-header">
           <div><span>{mode === "edit" ? "PRODUCT EDITOR" : "PRODUCT DETAILS"}</span><h2 id="Ika-product-drawer-title">{product.name}</h2></div>
-          <button type="button" aria-label="Close product panel" onClick={onClose}><i className="fas fa-times" aria-hidden="true" /></button>
+          <button type="button" className="Ika-icon-outline" aria-label="Close product panel" onClick={onClose}><i className="fas fa-times" aria-hidden="true" /></button>
         </header>
         {mode === "edit" ? (
           <div className="Ika-product-drawer-content">

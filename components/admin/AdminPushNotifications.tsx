@@ -139,8 +139,13 @@ export default function AdminPushNotifications() {
     setMessage("");
     try {
       const response = await fetch("/api/admin/push-subscription/test", { method: "POST" });
-      if (!response.ok) throw new Error("Could not send the test notification.");
-      setMessage("Test notification sent to active admin devices.");
+      const result = await response.json() as { error?: string; deliveredCount?: number; failureCount?: number };
+      if (!response.ok) throw new Error(result.error || "Could not send the test notification.");
+      const deliveredCount = result.deliveredCount ?? 0;
+      const failureCount = result.failureCount ?? 0;
+      setMessage(failureCount
+        ? `Push service accepted the test for ${deliveredCount} device${deliveredCount === 1 ? "" : "s"}; ${failureCount} device${failureCount === 1 ? "" : "s"} failed.`
+        : `Push service accepted the test for ${deliveredCount} device${deliveredCount === 1 ? "" : "s"}.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not send the test notification.");
     } finally {

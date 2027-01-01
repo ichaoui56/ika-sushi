@@ -62,7 +62,7 @@ export function IkaSidebar({ open, onClose, children }: Props) {
       className={`Ika-mobile-menu ika-sb ${serif.className}${open ? " is-open" : ""}`}
       aria-hidden={!open}
     >
-      <button type="button" className="ika-sb-close" aria-label="Fermer le menu" onClick={onClose} tabIndex={tab}>
+      <button type="button" className="ika-sb-close Ika-icon-outline" aria-label="Fermer le menu" onClick={onClose} tabIndex={tab}>
         <i className="fas fa-times" aria-hidden="true" />
       </button>
       <div className="ika-sb-scroll">

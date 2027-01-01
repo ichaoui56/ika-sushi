@@ -46,7 +46,7 @@ export default function HeroSection({ slides = [], isAuthenticated = false, toda
       <div className="ikh-mobile-topbar">
         <button
           type="button"
-          className="ikh-mobile-menu"
+          className="ikh-mobile-menu Ika-icon-outline"
           aria-label="Ouvrir le menu"
           onClick={() => window.dispatchEvent(new Event("Ika:open-navigation-panel"))}
         >

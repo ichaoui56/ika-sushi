@@ -57,14 +57,13 @@ export function AdminShellLayout({
   return (
     <div className={`Ika-admin-shell${isCollapsed ? " is-sidebar-collapsed" : ""}${isMobileSidebarOpen ? " is-mobile-menu-open" : ""}`}>
       <aside className="Ika-admin-sidebar">
-        <div className={`Ika-admin-brand-row${role === "ADMIN" ? " has-notifications" : ""}`}>
+        <div className="Ika-admin-brand-row">
           <Link className="Ika-admin-brand" href="/" aria-label="IKA Sushi, boutique">
             <img className="is-full-logo" src="/white-logo.png" alt="IKA Sushi" />
             <img className="is-compact-logo" src="/adventure-bay.webp" alt="IKA Sushi" />
           </Link>
-          {role === "ADMIN" && <AdminNotificationBell />}
           <button
-            className="Ika-admin-sidebar-toggle"
+            className="Ika-admin-sidebar-toggle Ika-icon-outline"
             type="button"
             onClick={toggleSidebar}
             aria-label={isCollapsed ? "Ouvrir le menu" : "Réduire le menu"}
@@ -95,7 +94,7 @@ export function AdminShellLayout({
       <div className="Ika-admin-workspace">
         <header className="Ika-admin-topbar">
           <button
-            className="Ika-admin-mobile-menu-toggle"
+            className="Ika-admin-mobile-menu-toggle Ika-icon-outline"
             type="button"
             onClick={() => setIsMobileSidebarOpen((open) => !open)}
             aria-label={isMobileSidebarOpen ? "Fermer le menu" : "Ouvrir le menu"}
@@ -107,6 +106,7 @@ export function AdminShellLayout({
           <AdminBreadcrumb />
           <div className="Ika-admin-top-actions">
             <Link href="/" target="_blank" className="Ika-admin-top-button"><span>Voir la boutique</span><i className="fas fa-external-link-alt" aria-hidden="true" /></Link>
+            {role === "ADMIN" && <AdminNotificationBell />}
             <span className="Ika-admin-avatar is-top" aria-label={name}>{initials}</span>
           </div>
         </header>

@@ -77,7 +77,7 @@ export function CartDrawer() {
           </div>
           <button
             ref={closeButtonRef}
-            className="Ika-cart-drawer-close"
+            className="Ika-cart-drawer-close Ika-icon-outline"
             type="button"
             aria-label={translate("Close cart panel", locale)}
             onClick={() => setIsOpen(false)}

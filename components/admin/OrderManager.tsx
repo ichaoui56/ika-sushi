@@ -170,7 +170,7 @@ function OrderDrawer({ order, loading, error, assignmentError, canManage, canAss
       <aside className="Ika-orders-drawer" role="dialog" aria-modal="true" aria-labelledby="Ika-orders-drawer-title">
         <header className="Ika-orders-drawer-header">
           <div><span>DÉTAILS DE LA COMMANDE</span><h2 id="Ika-orders-drawer-title">{order?.reference ?? "Commande"}</h2></div>
-          <button type="button" aria-label="Fermer" onClick={onClose}><i className="fas fa-times" aria-hidden="true" /></button>
+          <button type="button" className="Ika-icon-outline" aria-label="Fermer" onClick={onClose}><i className="fas fa-times" aria-hidden="true" /></button>
         </header>
         {loading ? <div className="Ika-orders-drawer-state" aria-live="polite">Chargement des détails…</div>
           : error ? <p className="Ika-orders-error" role="alert">{error}</p>

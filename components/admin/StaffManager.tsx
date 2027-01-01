@@ -69,7 +69,7 @@ function StaffDetailsDrawer({ details, loading, error, onClose }: {
       <aside className="Ika-staff-details-drawer" role="dialog" aria-modal="true" aria-labelledby="Ika-staff-details-title">
         <header className="Ika-staff-details-header">
           <div><span>TEAM ACCOUNT</span><h2 id="Ika-staff-details-title">{details?.user.name ?? "Team member details"}</h2></div>
-          <button type="button" aria-label="Close team member details" onClick={onClose}><i className="fas fa-times" aria-hidden="true" /></button>
+          <button type="button" className="Ika-icon-outline" aria-label="Close team member details" onClick={onClose}><i className="fas fa-times" aria-hidden="true" /></button>
         </header>
         {loading ? (
           <div className="Ika-staff-details-loading"><i className="fas fa-spinner fa-spin" aria-hidden="true" />Loading account activity…</div>

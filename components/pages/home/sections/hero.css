@@ -80,6 +80,7 @@ body:has(.ikh) .Ika-floating-panel .Ika-count-badge { background: #e84135 !impor
   .ikh-mobile-location .Ika-language-chevron { display: inline-block !important; color: #fff !important; }
   .ikh-mobile-location .Ika-language-menu { top: calc(100% + 8px) !important; right: 0 !important; bottom: auto !important; }
   .ikh-mobile-cart,.ikh-mobile-account,.ikh-mobile-menu { width: 38px !important; height: 38px !important; display: grid !important; place-items: center !important; padding: 0 !important; border: 0 !important; color: #fff !important; background: transparent !important; font-size: 17px !important; }
+  .ikh-mobile-menu.Ika-icon-outline { border: 1px solid #e8e5de !important; border-radius: 9px !important; color: #183d2b !important; background: #fff !important; }
   .ikh-mobile-account { text-decoration: none !important; }
   .ikh-mobile-cart { position: relative !important; }
   .ikh-mobile-cart-count { position: absolute !important; top: -3px !important; right: -4px !important; min-width: 17px !important; height: 17px !important; padding: 0 4px !important; display: grid !important; place-items: center !important; border: 1px solid rgba(255,255,255,.9) !important; border-radius: 999px !important; color: #fff !important; background: #d83b36 !important; box-shadow: 0 2px 8px rgba(0,0,0,.35) !important; font-size: 9px !important; font-weight: 800 !important; line-height: 1 !important; animation: ikh-cart-badge-pop 260ms cubic-bezier(.2,.8,.3,1.3) both !important; }

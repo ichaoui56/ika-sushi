@@ -99,7 +99,7 @@ export function AdminNotificationBell() {
   return (
     <div className="Ika-admin-notification-bell">
       <button
-        className="Ika-admin-notification-trigger"
+        className="Ika-admin-notification-trigger Ika-icon-outline"
         type="button"
         aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
         aria-expanded={isOpen}
