@@ -341,7 +341,7 @@ export default function ValidthemeShopAreaSection({
                             <img className="Ika-menu-search-result-image" src={toLocalImageUrl(product.image)} alt="" />
                             <span className="Ika-menu-search-result-copy">
                               <span className="Ika-menu-search-result-name">{getProductName(product, locale)}</span>
-                              <span className="Ika-menu-search-result-category">
+                              <span className="Ika-menu-search-result-category" data-no-translate>
                                 {category ? localizeCategoryName(category, locale) : ""}
                               </span>
                             </span>
@@ -388,6 +388,7 @@ export default function ValidthemeShopAreaSection({
                   className={index === 0 ? "is-active" : undefined}
                   aria-current={index === 0 ? "location" : undefined}
                   data-category-id={category.id}
+                  data-no-translate
                   href={`#Ika-menu-${category.id}`}
                   onClick={(event) => {
                     event.preventDefault();
@@ -427,7 +428,7 @@ export default function ValidthemeShopAreaSection({
                     alt=""
                     aria-hidden="true"
                   />
-                  <h3 id={titleId}>{translatedCategoryName}</h3>
+                  <h3 id={titleId} data-no-translate>{translatedCategoryName}</h3>
                   <p>
                     {String(categoryProducts.length).padStart(2, "0")} {translate("dishes", locale)}
                   </p>

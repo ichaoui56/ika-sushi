@@ -22,12 +22,12 @@ export async function createCategory(input: unknown) {
   await requirePermission("MANAGE_CATEGORIES");
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) return { success: false, message: "Check the category details." };
-  const { nameEn, nameAr, ...data } = parsed.data;
+  const data = parsed.data;
 
   await prisma.category.create({
     data: {
       ...data,
-      translations: makeCategoryTranslations(data.name, nameEn, nameAr),
+      translations: makeCategoryTranslations(data.name),
       slug: data.slug ? slugify(data.slug) : slugify(data.name),
       description: data.description || null,
     },
@@ -44,15 +44,14 @@ export async function updateCategory(input: unknown) {
   const parsed = categoryUpdateSchema.safeParse(input);
   if (!parsed.success) return { success: false, message: "Check the category details." };
   const { id, ...data } = parsed.data;
-  const { nameEn, nameAr, ...categoryData } = data;
 
   await prisma.category.update({
     where: { id },
     data: {
-      ...categoryData,
-      translations: makeCategoryTranslations(categoryData.name, nameEn, nameAr),
-      slug: categoryData.slug ? slugify(categoryData.slug) : slugify(categoryData.name),
-      description: categoryData.description || null,
+      ...data,
+      translations: makeCategoryTranslations(data.name),
+      slug: data.slug ? slugify(data.slug) : slugify(data.name),
+      description: data.description || null,
     },
   });
   revalidatePath("/admin/categories");

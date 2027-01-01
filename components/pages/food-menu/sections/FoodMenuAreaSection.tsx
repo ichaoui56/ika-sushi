@@ -227,7 +227,7 @@ export default function FoodMenuAreaSection({
                           <img src={toLocalImageUrl(product.image)} alt="" className="Ika-menu-page-search-result-image" />
                           <span className="Ika-menu-page-search-result-copy">
                             <span className="Ika-menu-page-search-result-name">{getProductName(product, locale)}</span>
-                            <span className="Ika-menu-page-search-result-category">
+                            <span className="Ika-menu-page-search-result-category" data-no-translate>
                               {product.categories
                                 .map((categoryId) => {
                                   const category = categories.find((item) => item.id === categoryId);
@@ -280,6 +280,7 @@ export default function FoodMenuAreaSection({
                   <button
                     key={filter.label}
                     className={isActive ? "active" : ""}
+                    data-no-translate={filter.value ? "true" : undefined}
                     aria-pressed={isActive}
                     aria-current={isActive ? "location" : undefined}
                     data-category-id={categoryId ?? undefined}
@@ -311,7 +312,7 @@ export default function FoodMenuAreaSection({
                     <span className="Ika-menu-category-index" aria-hidden="true">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <h2 id={`Ika-menu-category-title-${category.id}`}>{localizeCategoryName(category, locale)}</h2>
+                    <h2 id={`Ika-menu-category-title-${category.id}`} data-no-translate>{localizeCategoryName(category, locale)}</h2>
                   </div>
                   <span className="Ika-menu-category-rule" aria-hidden="true" />
                   <span className="Ika-menu-category-count">

@@ -34,8 +34,10 @@ function isLocale(value: string | null): value is Locale {
 
 function localizeDocument(locale: Locale) {
   const translatableAttributes = ["aria-label", "title", "alt", "placeholder"];
+  const isTranslationExcluded = (element: Element | null) => Boolean(element?.closest("[data-no-translate]"));
 
   const localizeText = (node: Text) => {
+    if (isTranslationExcluded(node.parentElement)) return;
     let entry = textSources.get(node);
     if (!entry || node.data !== entry.rendered) {
       entry = { source: node.data, rendered: node.data };
@@ -47,6 +49,7 @@ function localizeDocument(locale: Locale) {
   };
 
   const localizeAttributes = (element: Element) => {
+    if (isTranslationExcluded(element)) return;
     let values = attributeSources.get(element);
     if (!values) {
       values = new Map();

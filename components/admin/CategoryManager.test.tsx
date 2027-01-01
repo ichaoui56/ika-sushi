@@ -22,18 +22,16 @@ test("Category creation has a dedicated editable route without image controls", 
   assert.doesNotMatch(editorSource, /uploadAdminImage|type="file"|Category image/);
   assert.match(editorSource, /createCategory/);
   assert.match(editorSource, /updateCategory/);
-  assert.match(editorSource, /Category name \(English\)/);
-  assert.match(editorSource, /Category name \(Arabic\)/);
+  assert.doesNotMatch(editorSource, /Category name \((English|Arabic)\)/);
 });
 
-test("category names follow the selected locale and fall back to French", () => {
+test("category names keep their original name in every locale", () => {
   const category = {
-    name: "Rouleaux de sushi",
-    translations: makeCategoryTranslations("Rouleaux de sushi", "Sushi rolls", "لفائف السوشي"),
+    name: "Box",
+    translations: { name: { fr: "Boîte", en: "Lunch box", ar: "علبة" } },
   };
 
-  assert.equal(localizeCategoryName(category, "fr"), "Rouleaux de sushi");
-  assert.equal(localizeCategoryName(category, "en"), "Sushi rolls");
-  assert.equal(localizeCategoryName(category, "ar"), "لفائف السوشي");
-  assert.equal(localizeCategoryName({ name: "Catégorie existante" }, "en"), "Catégorie existante");
+  assert.equal(localizeCategoryName(category, "fr"), "Box");
+  assert.equal(localizeCategoryName(category, "en"), "Box");
+  assert.equal(localizeCategoryName(category, "ar"), "Box");
 });

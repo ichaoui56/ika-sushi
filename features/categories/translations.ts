@@ -19,14 +19,13 @@ export function normalizeCategoryTranslations(value: unknown): CategoryTranslati
   return Object.keys(name).length ? { name } : {};
 }
 
-export function makeCategoryTranslations(nameFr: string, nameEn: string, nameAr: string): Prisma.InputJsonObject {
-  return { name: { fr: nameFr.trim(), en: nameEn.trim(), ar: nameAr.trim() } };
+export function makeCategoryTranslations(name: string): Prisma.InputJsonObject {
+  return { name: { fr: name.trim() } };
 }
 
 export function localizeCategoryName(
-  category: { name: string; translations?: unknown },
-  locale: CategoryLocale,
+  category: { name: string },
+  _locale: CategoryLocale,
 ): string {
-  const translations = normalizeCategoryTranslations(category.translations);
-  return translations.name?.[locale] || translations.name?.fr || category.name;
+  return category.name;
 }

@@ -504,7 +504,7 @@ export default function ProductEditor({
               disabled={categories.length === 0}
             >
               <option value="" disabled>Select category</option>
-              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              {categories.map((category) => <option key={category.id} value={category.id} data-no-translate>{category.name}</option>)}
             </select>
             <i className="fas fa-chevron-down Ika-product-category-select-chevron" aria-hidden="true" />
           </div>

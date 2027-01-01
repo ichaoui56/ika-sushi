@@ -323,7 +323,7 @@ export function ProductCard({ product, removable = false, className = "", cartLa
 
           <div ref={bodyRef} className="ika-pd-body">
             <div className="ika-pd-info">
-              <span className="ika-pd-category">{categoryNames[0] ?? translate("Fresh from our kitchen", locale)}</span>
+              <span className="ika-pd-category" data-no-translate={categoryNames.length ? "true" : undefined}>{categoryNames[0] ?? translate("Fresh from our kitchen", locale)}</span>
               <h2 id={titleId}>{name}</h2>
               <div className="ika-pd-price">
                 <strong>{money(product.price)}</strong>

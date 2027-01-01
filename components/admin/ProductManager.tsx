@@ -144,7 +144,7 @@ function ProductDrawer({
               </div>
               <dl className="Ika-product-detail-list">
                 <div><dt>Slug</dt><dd>{product.slug}</dd></div>
-                <div><dt>Categories</dt><dd>{product.categories.map(({ category }) => category.name).join(", ") || "—"}</dd></div>
+                <div><dt>Categories</dt><dd data-no-translate>{product.categories.map(({ category }) => category.name).join(", ") || "—"}</dd></div>
                 <div><dt>Short description</dt><dd>{product.shortDescription || "—"}</dd></div>
                 <div><dt>Description</dt><dd>{product.description}</dd></div>
                 <div><dt>Tags</dt><dd>{product.tags.join(", ") || "—"}</dd></div>
@@ -279,7 +279,7 @@ export default function ProductManager({
             onChange={(event) => startSearch(() => router.replace(productsHref(1, view, search, event.target.value)))}
           >
             <option value="">All categories</option>
-            {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+            {categories.map((category) => <option key={category.id} value={category.id} data-no-translate>{category.name}</option>)}
           </select>
         </label>
         <div className="Ika-product-toolbar-meta"><span>{total} {total === 1 ? "product" : "products"}</span>
@@ -300,7 +300,7 @@ export default function ProductManager({
             <tbody>{products.map((product) => (
               <tr key={product.id}>
                 <td><button className="Ika-product-list-identity" type="button" onClick={() => setDrawer({ product, mode: "details" })}><ProductImage product={product} /><span><strong>{product.name}</strong><small>/{product.slug}</small></span></button></td>
-                <td><span className="Ika-product-category-text">{product.categories.map(({ category }) => category.name).join(", ") || "—"}</span></td>
+                <td><span className="Ika-product-category-text" data-no-translate>{product.categories.map(({ category }) => category.name).join(", ") || "—"}</span></td>
                 <td><span className="Ika-product-list-price">{formatMoney(product.priceMinor)}</span>{product.originalPriceMinor && <del>{formatMoney(product.originalPriceMinor)}</del>}</td>
                 <td><ProductBadges product={product} /></td>
                 <td><ProductActions product={product} canManage={canManage} pending={pendingId === product.id} onDetails={() => setDrawer({ product, mode: "details" })} onEdit={() => setDrawer({ product, mode: "edit" })} onDelete={() => void permanentlyDelete(product)} /></td>
@@ -317,7 +317,7 @@ export default function ProductManager({
                 <span className="Ika-product-card-badge"><ProductBadges product={product} /></span>
               </button>
               <div className="Ika-product-card-content">
-                <div><span className="Ika-product-card-categories">{product.categories.map(({ category }) => category.name).join(" · ") || "Uncategorized"}</span><h2>{product.name}</h2><small>/{product.slug}</small></div>
+                <div><span className="Ika-product-card-categories" data-no-translate>{product.categories.map(({ category }) => category.name).join(" · ") || "Uncategorized"}</span><h2>{product.name}</h2><small>/{product.slug}</small></div>
                 <div className="Ika-product-card-price"><strong>{formatMoney(product.priceMinor)}</strong>{product.originalPriceMinor && <del>{formatMoney(product.originalPriceMinor)}</del>}{product.discountPercent && <span>-{product.discountPercent}%</span>}</div>
                 <div className="Ika-product-card-footer"><span>{product.images.length} {product.images.length === 1 ? "image" : "images"}</span><ProductActions product={product} canManage={canManage} pending={pendingId === product.id} onDetails={() => setDrawer({ product, mode: "details" })} onEdit={() => setDrawer({ product, mode: "edit" })} onDelete={() => void permanentlyDelete(product)} /></div>
               </div>

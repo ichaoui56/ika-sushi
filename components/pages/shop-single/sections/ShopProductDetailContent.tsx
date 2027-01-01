@@ -103,7 +103,7 @@ export default function ShopProductDetailContent({ products, productId }: { prod
           <div className="Ika-detail-info">
             <span className="Ika-detail-eyebrow">{translate("Fresh from our kitchen", locale)}</span>
             <h1>{productName}</h1>
-            {categoryNames.length > 0 && <p className="Ika-product-category">{categoryNames.join(" · ")}</p>}
+            {categoryNames.length > 0 && <p className="Ika-product-category" data-no-translate>{categoryNames.join(" · ")}</p>}
             <p className="Ika-detail-description">{productDescription}</p>
             <strong className="Ika-detail-price">{formatProductPrice(featuredProduct.price, featuredProduct.currency, locale)}</strong>
             {featuredProduct.originalPrice !== undefined && <del className="Ika-product-old-price">{formatProductPrice(featuredProduct.originalPrice, featuredProduct.currency, locale)}</del>}
