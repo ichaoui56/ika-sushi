@@ -81,6 +81,7 @@ model User {
   previousAssignees   DeliveryAssignmentHistory[] @relation("PreviousDeliveryPerson")
   nextAssignees       DeliveryAssignmentHistory[] @relation("NextDeliveryPerson")
   pushSubscriptions   PushSubscription[]
+  adminNotifications AdminNotification[]
 
   @@index([role, status])
   @@index([role, createdAt])
@@ -366,6 +367,21 @@ model PushSubscription {
 
   @@index([userId, isActive])
   @@index([isActive, updatedAt])
+}
+
+model AdminNotification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String   @db.Text
+  url       String   @db.VarChar(512)
+  tag       String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt, createdAt])
 }
 
 model StoreSetting {

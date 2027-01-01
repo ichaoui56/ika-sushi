@@ -56,14 +56,28 @@ export async function sendAdminPush(userId: string, payload: AdminPushPayload) {
 }
 
 export async function sendAdminOrderPush(payload: AdminPushPayload) {
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-  const privateKey = process.env.VAPID_PRIVATE_KEY;
-  if (!publicKey || !privateKey) return;
-
   const admins = await prisma.user.findMany({
     where: { role: "ADMIN", status: "ACTIVE" },
     select: { id: true },
   });
 
-  await Promise.all(admins.map((admin) => sendAdminPush(admin.id, payload)));
+  await Promise.all(admins.map(async (admin) => {
+    try {
+      await prisma.adminNotification.create({
+        data: {
+          userId: admin.id,
+          title: payload.title,
+          body: payload.body,
+          url: payload.url,
+          tag: payload.tag,
+        },
+      });
+    } catch (error) {
+      console.error("[admin-notifications] Could not save the new-order notification.", {
+        userId: admin.id,
+        error,
+      });
+    }
+    await sendAdminPush(admin.id, payload);
+  }));
 }

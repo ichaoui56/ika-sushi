@@ -44,6 +44,7 @@
 }
 
 .Ika-admin-brand-row {
+  position: relative;
   min-height: 62px;
   margin-bottom: 18px;
   padding: 0 5px 16px;
@@ -51,6 +52,14 @@
   align-items: center;
   justify-content: center;
   border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+
+.Ika-admin-brand-row.has-notifications {
+  justify-content: space-between;
+}
+
+.Ika-admin-brand-row.has-notifications .Ika-admin-brand img.is-full-logo {
+  width: 130px;
 }
 
 .Ika-admin-brand {
@@ -84,6 +93,273 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: center;
+}
+
+.Ika-admin-notification-bell {
+  position: relative;
+  z-index: 40;
+  flex: 0 0 auto;
+}
+
+.Ika-admin-notification-trigger {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 5px;
+  color: #e7f2ef;
+  background: rgba(255, 255, 255, .08);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.Ika-admin-notification-trigger:hover,
+.Ika-admin-notification-trigger:focus-visible {
+  border-color: rgba(255, 255, 255, .45);
+  color: #fff;
+  background: rgba(255, 255, 255, .16);
+}
+
+.Ika-admin-notification-trigger:focus-visible {
+  outline: 2px solid #d5f1e7;
+  outline-offset: 2px;
+}
+
+.Ika-admin-notification-count {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--admin-teal);
+  border-radius: 10px;
+  color: #fff;
+  background: #d84a3b;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.Ika-admin-notification-preview {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 45;
+  width: 330px;
+  max-height: min(520px, calc(100vh - 100px));
+  overflow: auto;
+  border: 1px solid #e4e9e5;
+  border-radius: 7px;
+  color: var(--admin-ink);
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(13, 35, 34, .2);
+}
+
+.Ika-admin-notification-preview>header {
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.Ika-admin-notification-preview>header strong {
+  font-size: 13px;
+}
+
+.Ika-admin-notification-preview>header span {
+  color: var(--admin-muted);
+  font-size: 10px;
+}
+
+.Ika-admin-notification-items {
+  display: grid;
+}
+
+.Ika-admin-notification-item,
+.Ika-admin-notification-row {
+  min-width: 0;
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 0;
+  border-bottom: 1px solid #eef0ed;
+  color: inherit;
+  background: #fff;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.Ika-admin-notification-item:hover,
+.Ika-admin-notification-row:hover {
+  background: #f7faf8;
+}
+
+.Ika-admin-notification-item.is-unread,
+.Ika-admin-notification-row.is-unread {
+  background: #f2f8f5;
+}
+
+.Ika-admin-notification-item-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--admin-teal-soft);
+  background: #e8f1ec;
+  font-size: 12px;
+}
+
+.Ika-admin-notification-copy {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+
+.Ika-admin-notification-copy strong {
+  color: var(--admin-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.Ika-admin-notification-copy>span {
+  color: #5d6e6c;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.Ika-admin-notification-copy time {
+  margin-top: 2px;
+  color: #879391;
+  font-size: 9px;
+}
+
+.Ika-admin-notification-unread-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #07875d;
+}
+
+.Ika-admin-notification-empty {
+  margin: 0;
+  padding: 22px 15px;
+  color: var(--admin-muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.Ika-admin-notification-all {
+  min-height: 42px;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--admin-teal-soft);
+  font-size: 10px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.Ika-admin-notification-all:hover {
+  background: #f7faf8;
+}
+
+.Ika-admin-notifications-page {
+  min-width: 0;
+}
+
+.Ika-admin-notifications-toolbar {
+  min-height: 48px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.Ika-admin-notifications-toolbar p {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.Ika-admin-notifications-mark-all {
+  min-height: 34px;
+  padding: 7px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--admin-line);
+  border-radius: 5px;
+  color: var(--admin-teal);
+  background: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.Ika-admin-notifications-mark-all:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.Ika-admin-notifications-list {
+  overflow: hidden;
+  border: 1px solid #e8ebe6;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.Ika-admin-notification-row {
+  min-height: 76px;
+  padding: 15px 16px;
+  align-items: center;
+}
+
+.Ika-admin-notification-row:last-child {
+  border-bottom: 0;
+}
+
+.Ika-admin-notification-row-arrow {
+  margin: 0 2px 0 8px;
+  align-self: center;
+  color: #98a5a1;
+  font-size: 10px;
+}
+
+.Ika-admin-notifications-empty,
+.Ika-admin-notifications-error {
+  margin: 0;
+  padding: 36px 16px;
+  border: 1px solid #e8ebe6;
+  border-radius: 6px;
+  color: var(--admin-muted);
+  background: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+.Ika-admin-notifications-error {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-color: #f1d8d1;
+  color: #a53e33;
+  background: #fff8f6;
+  text-align: left;
 }
 
 .Ika-admin-sidebar-toggle {
@@ -382,6 +658,11 @@
   background: rgba(255, 255, 255, .94);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+}
+
+.Ika-admin-mobile-menu-toggle,
+.Ika-admin-mobile-backdrop {
+  display: none;
 }
 
 .Ika-admin-breadcrumb,
@@ -1912,9 +2193,53 @@
   }
 
   .Ika-admin-sidebar {
-    position: static;
-    height: auto;
-    padding: 10px 14px 8px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 31;
+    width: min(290px, calc(100vw - 48px));
+    height: 100dvh;
+    padding: 18px 16px 14px;
+    overflow-y: auto;
+    box-shadow: 12px 0 34px rgba(0, 0, 0, .22);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 220ms ease, visibility 220ms ease;
+  }
+
+  .Ika-admin-shell.is-mobile-menu-open .Ika-admin-sidebar {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .Ika-admin-mobile-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(8, 24, 26, .48);
+    cursor: pointer;
+  }
+
+  .Ika-admin-mobile-menu-toggle {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--admin-line);
+    border-radius: 5px;
+    color: var(--admin-teal);
+    background: #fff;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .Ika-admin-mobile-menu-toggle:focus-visible {
+    outline: 2px solid var(--admin-mint);
+    outline-offset: 2px;
   }
 
   .Ika-admin-brand-row {
@@ -1923,6 +2248,15 @@
     margin: 0;
     padding: 0 2px 9px;
     border: 0;
+  }
+
+  .Ika-admin-notification-preview {
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    box-sizing: border-box;
+    width: min(330px, calc(100vw - 48px));
+    max-height: calc(100dvh - 100px);
   }
 
   .Ika-admin-brand {
@@ -1935,59 +2269,84 @@
   }
 
   .Ika-admin-sidebar-toggle {
-    top: 10px;
-    right: 12px;
-    transform: none;
+    display: none;
   }
 
   .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-brand-row {
     min-height: 44px;
-    flex-direction: row;
-    justify-content: center;
+    justify-content: flex-start;
     padding-right: 2px;
     padding-left: 2px;
   }
 
   .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-brand {
-    width: 32px;
-    height: 32px;
-    flex-basis: 32px;
-  }
-
-  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-brand img.is-compact-logo {
-    width: 32px;
-    height: 32px;
-  }
-
-  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-brand {
+    width: auto;
+    height: auto;
+    flex-basis: auto;
     justify-content: flex-start;
   }
 
+  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-brand img.is-full-logo {
+    width: 142px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-brand img.is-compact-logo {
+    width: 0;
+    opacity: 0;
+    transform: scale(.72);
+  }
+
   .Ika-admin-nav {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    display: grid;
+    gap: 18px;
+    overflow: visible;
   }
 
   .Ika-admin-nav-group {
-    display: flex;
-    flex: 0 0 auto;
-    gap: 3px;
+    display: grid;
+    gap: 4px;
   }
 
   .Ika-admin-nav-label {
-    display: none;
+    display: block;
   }
 
   .Ika-admin-nav a {
-    min-height: 36px;
-    padding: 7px 9px;
-    gap: 7px;
-    border: 0;
-    border-radius: 5px;
-    font-size: 10px;
+    min-height: 40px;
+    padding: 8px 10px;
+    gap: 12px;
+    border-left: 2px solid transparent;
+    border-radius: 0 5px 5px 0;
+    font-size: 12px;
     white-space: nowrap;
+  }
+
+  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-nav-label {
+    max-height: 18px;
+    margin-bottom: 4px;
+    padding: 0 10px;
+    opacity: 1;
+  }
+
+  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-nav a {
+    justify-content: flex-start;
+    padding: 8px 10px;
+    gap: 12px;
+    border-left: 2px solid transparent;
+    border-radius: 0 5px 5px 0;
+  }
+
+  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-nav a span {
+    max-width: 180px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-nav a i {
+    width: 17px;
+    font-size: inherit;
   }
 
   .Ika-admin-nav a.is-active {
@@ -1995,7 +2354,17 @@
   }
 
   .Ika-admin-account {
-    display: none;
+    display: flex;
+  }
+
+  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-account {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+  }
+
+  .Ika-admin-shell.is-sidebar-collapsed .Ika-admin-account-copy {
+    max-width: 180px;
+    opacity: 1;
   }
 
   .Ika-admin-topbar {

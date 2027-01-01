@@ -5,8 +5,9 @@ import type { Permission } from "@prisma/client";
 import { AdminShellLayout } from "./AdminShellLayout";
 import "./AdminShell.css";
 
-const navigation: Array<{ label: string; href: string; icon: string; section: string; permission?: Permission; permissions?: Permission[] }> = [
+const navigation: Array<{ label: string; href: string; icon: string; section: string; permission?: Permission; permissions?: Permission[]; adminOnly?: boolean }> = [
   { label: "Vue d'ensemble", href: "/admin/dashboard", icon: "fa-home", section: "Espace de travail", permission: "VIEW_REPORTS" },
+  { label: "Notifications", href: "/admin/notifications", icon: "fa-bell", section: "Espace de travail", adminOnly: true },
   { label: "Statistiques", href: "/admin/reports", icon: "fa-chart-pie", section: "Espace de travail", permission: "VIEW_REPORTS" },
   { label: "Commandes", href: "/admin/orders", icon: "fa-shopping-cart", section: "Boutique", permissions: ["VIEW_ORDERS", "MANAGE_ORDERS"] },
   { label: "Produits", href: "/admin/products", icon: "fa-box", section: "Boutique", permissions: ["VIEW_PRODUCTS", "MANAGE_PRODUCTS"] },
@@ -21,9 +22,9 @@ const navigation: Array<{ label: string; href: string; icon: string; section: st
 export async function AdminShell({ children }: { children: ReactNode }) {
   const user = await requireRole("ADMIN", "EMPLOYEE");
   const visibleNavigation = navigation.filter(
-    (item) => user.role === "ADMIN" || (item.permissions
+    (item) => (!item.adminOnly || user.role === "ADMIN") && (user.role === "ADMIN" || (item.permissions
       ? item.permissions.some((permission) => user.permissions.includes(permission))
-      : item.permission && user.permissions.includes(item.permission)),
+      : item.permission && user.permissions.includes(item.permission))),
   );
 
   return <AdminShellLayout name={user.name} role={user.role} items={visibleNavigation}>{children}</AdminShellLayout>;
