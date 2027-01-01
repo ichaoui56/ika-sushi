@@ -17,6 +17,14 @@ function decodeVapidPublicKey(value: string) {
   return Uint8Array.from(decoded, (character) => character.charCodeAt(0));
 }
 
+function subscriptionUsesVapidKey(subscription: PushSubscription, publicKey: string) {
+  const applicationServerKey = subscription.options.applicationServerKey;
+  if (!applicationServerKey || !publicKey) return false;
+  const currentKey = new Uint8Array(applicationServerKey);
+  const expectedKey = decodeVapidPublicKey(publicKey);
+  return currentKey.length === expectedKey.length && currentKey.every((byte, index) => byte === expectedKey[index]);
+}
+
 export default function AdminPushNotifications() {
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
   const [enabled, setEnabled] = useState(false);
@@ -30,6 +38,15 @@ export default function AdminPushNotifications() {
     if (response.ok) {
       const data = await response.json() as { subscriptions: SubscriptionRow[] };
       setSubscriptions(data.subscriptions);
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const localSubscription = await registration.pushManager.getSubscription();
+        setEnabled(Boolean(localSubscription
+          && subscriptionUsesVapidKey(localSubscription, vapidPublicKey)
+          && data.subscriptions.some(({ endpoint }) => endpoint === localSubscription.endpoint)));
+      } catch {
+        setEnabled(false);
+      }
     }
   };
 
@@ -40,10 +57,6 @@ export default function AdminPushNotifications() {
       return;
     }
     setPermission(Notification.permission);
-    void navigator.serviceWorker.ready.then(async (registration) => {
-      const subscription = await registration.pushManager.getSubscription();
-      if (active) setEnabled(Boolean(subscription));
-    }).catch(() => undefined);
     void refresh();
     return () => { active = false; };
   }, []);
@@ -73,6 +86,22 @@ export default function AdminPushNotifications() {
       await navigator.serviceWorker.register("/sw.js");
       const registration = await navigator.serviceWorker.ready;
       let subscription = await registration.pushManager.getSubscription();
+      const savedResponse = await fetch("/api/admin/push-subscription", { cache: "no-store" });
+      if (!savedResponse.ok) throw new Error("Could not check this device’s saved subscription.");
+      const savedData = await savedResponse.json() as { subscriptions: SubscriptionRow[] };
+      const isSubscriptionCurrent = subscription
+        && subscriptionUsesVapidKey(subscription, vapidPublicKey)
+        && savedData.subscriptions.some(({ endpoint }) => endpoint === subscription?.endpoint);
+      if (subscription && !isSubscriptionCurrent) {
+        const removeResponse = await fetch("/api/admin/push-subscription", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: subscription.endpoint }),
+        });
+        if (!removeResponse.ok) throw new Error("Could not remove the outdated device subscription.");
+        await subscription.unsubscribe();
+        subscription = null;
+      }
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
@@ -123,12 +152,20 @@ export default function AdminPushNotifications() {
   const removeDevice = async (subscription: SubscriptionRow) => {
     setBusy(true);
     try {
-      await fetch("/api/admin/push-subscription", {
+      const response = await fetch("/api/admin/push-subscription", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ endpoint: subscription.endpoint }),
       });
+      if (!response.ok) throw new Error("Could not remove this device subscription.");
+      const registration = await navigator.serviceWorker.ready;
+      const localSubscription = await registration.pushManager.getSubscription();
+      if (localSubscription?.endpoint === subscription.endpoint) {
+        await localSubscription.unsubscribe();
+      }
       await refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not remove this device subscription.");
     } finally {
       setBusy(false);
     }
@@ -139,12 +176,20 @@ export default function AdminPushNotifications() {
     setMessage("");
     try {
       const response = await fetch("/api/admin/push-subscription/test", { method: "POST" });
-      const result = await response.json() as { error?: string; deliveredCount?: number; failureCount?: number };
+      const result = await response.json() as {
+        error?: string;
+        deliveredCount?: number;
+        failureCount?: number;
+        failedDevices?: Array<{ deviceName: string | null; statusCode: number | null }>;
+      };
       if (!response.ok) throw new Error(result.error || "Could not send the test notification.");
       const deliveredCount = result.deliveredCount ?? 0;
       const failureCount = result.failureCount ?? 0;
+      const failedDeviceNames = result.failedDevices?.map(({ deviceName, statusCode }) =>
+        `${deviceName || "Device"}${statusCode ? ` (HTTP ${statusCode})` : ""}`,
+      ).join(", ");
       setMessage(failureCount
-        ? `Push service accepted the test for ${deliveredCount} device${deliveredCount === 1 ? "" : "s"}; ${failureCount} device${failureCount === 1 ? "" : "s"} failed.`
+        ? `Push service accepted the test for ${deliveredCount} device${deliveredCount === 1 ? "" : "s"}; ${failureCount} failed${failedDeviceNames ? `: ${failedDeviceNames}` : ""}. Re-enable notifications on failed devices to refresh their subscriptions.`
         : `Push service accepted the test for ${deliveredCount} device${deliveredCount === 1 ? "" : "s"}.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not send the test notification.");

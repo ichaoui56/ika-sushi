@@ -13,6 +13,7 @@ export interface AdminPushDeliveryResult {
   deliveredCount: number;
   activeDeviceCount: number;
   failureCount: number;
+  failedDevices: Array<{ deviceName: string | null; statusCode: number | null }>;
   problem?: "not-configured" | "no-active-devices" | "invalid-vapid-configuration";
 }
 
@@ -21,20 +22,20 @@ export async function sendAdminPush(userId: string, payload: AdminPushPayload) {
     where: { userId, isActive: true },
   });
   if (!subscriptions.length) {
-    return { deliveredCount: 0, activeDeviceCount: 0, failureCount: 0, problem: "no-active-devices" } satisfies AdminPushDeliveryResult;
+    return { deliveredCount: 0, activeDeviceCount: 0, failureCount: 0, failedDevices: [], problem: "no-active-devices" } satisfies AdminPushDeliveryResult;
   }
 
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   if (!publicKey || !privateKey) {
-    return { deliveredCount: 0, activeDeviceCount: subscriptions.length, failureCount: subscriptions.length, problem: "not-configured" } satisfies AdminPushDeliveryResult;
+    return { deliveredCount: 0, activeDeviceCount: subscriptions.length, failureCount: subscriptions.length, failedDevices: [], problem: "not-configured" } satisfies AdminPushDeliveryResult;
   }
 
   try {
     webPush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:notifications@ikasushi.ma", publicKey, privateKey);
   } catch (error) {
     console.error("[admin-push] VAPID configuration is invalid.", error);
-    return { deliveredCount: 0, activeDeviceCount: subscriptions.length, failureCount: subscriptions.length, problem: "invalid-vapid-configuration" } satisfies AdminPushDeliveryResult;
+    return { deliveredCount: 0, activeDeviceCount: subscriptions.length, failureCount: subscriptions.length, failedDevices: [], problem: "invalid-vapid-configuration" } satisfies AdminPushDeliveryResult;
   }
 
   const deliveryResults = await Promise.all(subscriptions.map(async (subscription) => {
@@ -46,12 +47,12 @@ export async function sendAdminPush(userId: string, payload: AdminPushPayload) {
       await prisma.pushSubscription.update({ where: { id: subscription.id }, data: { lastUsedAt: new Date() } }).catch((error) => {
         console.error("[admin-push] Could not update subscription usage time.", { subscriptionId: subscription.id, error });
       });
-      return true;
+      return { delivered: true as const };
     } catch (error) {
       const statusCode = typeof error === "object" && error !== null && "statusCode" in error
         ? (error as { statusCode?: number }).statusCode
         : undefined;
-      if (statusCode === 404 || statusCode === 410) {
+      if (statusCode && [400, 401, 403, 404, 410].includes(statusCode)) {
         await prisma.pushSubscription.updateMany({
           where: { id: subscription.id },
           data: { isActive: false },
@@ -61,15 +62,20 @@ export async function sendAdminPush(userId: string, payload: AdminPushPayload) {
         subscriptionId: subscription.id,
         statusCode,
       });
-      return false;
+      return {
+        delivered: false as const,
+        failedDevice: { deviceName: subscription.deviceName, statusCode: statusCode ?? null },
+      };
     }
   }));
 
-  const deliveredCount = deliveryResults.filter(Boolean).length;
+  const deliveredCount = deliveryResults.filter((result) => result.delivered).length;
+  const failedDevices = deliveryResults.flatMap((result) => result.delivered ? [] : [result.failedDevice]);
   return {
     deliveredCount,
     activeDeviceCount: subscriptions.length,
     failureCount: subscriptions.length - deliveredCount,
+    failedDevices,
   } satisfies AdminPushDeliveryResult;
 }
 

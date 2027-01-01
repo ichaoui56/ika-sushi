@@ -1,118 +1,785 @@
-.ikh { --grad: linear-gradient(100deg,#0878e8,#6448d8 55%,#b935b5) !important; position: relative !important; isolation: isolate !important; overflow: hidden !important; min-height: max(680px,100svh) !important; display: flex !important; padding: 120px 24px 80px !important; background: #05050a !important; color: #fff !important; }
-.ikh-bg { object-fit: cover !important; object-position: center !important; z-index: -2 !important; }
-.ikh::after { content: "" !important; position: absolute !important; inset: 0 !important; z-index: -1 !important; background: radial-gradient(circle,rgba(255,255,255,.72) 0 1px,transparent 1.8px) 19px 7px/149px 127px, radial-gradient(circle,rgba(255,255,255,.38) 0 1.3px,transparent 2.1px) 71px 51px/227px 163px, radial-gradient(circle,rgba(255,255,255,.82) 0 1.2px,transparent 1.9px) 43px 113px/281px 211px, radial-gradient(circle,rgba(255,255,255,.48) 0 1.1px,transparent 1.8px) 137px 29px/347px 269px, radial-gradient(circle at 18% 55%,rgba(8,120,232,.18),transparent 40%), linear-gradient(180deg,rgba(3,3,8,.65),rgba(3,3,8,.3) 45%,rgba(3,3,8,.8)) !important; }
-.ikh-mobile-bg,.ikh-mobile-topbar,.ikh-mobile-footer { display: none !important; }
-.ikh-brand-logo { position: absolute !important; z-index: 4 !important; top: 26px !important; left: 50% !important; width: 92px !important; height: 92px !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 50% !important; background: rgba(8,8,14,.72) !important; box-shadow: 0 14px 38px rgba(0,0,0,.32) !important; object-fit: contain !important; transform: translateX(-50%) !important; backdrop-filter: blur(10px) !important; }
-.ikh-layout { width: min(100%,1180px) !important; margin: auto !important; display: grid !important; grid-template-columns: minmax(360px,440px) 1fr !important; grid-template-areas: "card title" "card actions" !important; grid-template-rows: auto auto !important; column-gap: clamp(40px,8vw,130px) !important; align-items: center !important; }
+.ikh {
+  --grad: linear-gradient(100deg, #0878e8, #6448d8 55%, #b935b5) !important;
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  min-height: max(680px, 100svh) !important;
+  display: flex !important;
+  padding: 120px 24px 80px !important;
+  background: #05050a !important;
+  color: #fff !important;
+}
 
-.ikh-card { grid-area: card !important; height: clamp(500px,72svh,640px) !important; padding: 1.5px !important; border-radius: 20px 72px 20px 48px !important; background: linear-gradient(145deg,#0878e8,rgba(100,72,216,.3) 50%,#c236b5) !important; box-shadow: 0 30px 70px rgba(0,0,0,.55), -20px 0 60px rgba(8,120,232,.15) !important; animation: ikh-in .8s ease both !important; transition: translate .4s !important; }
-.ikh-card:hover { translate: 0 -6px !important; }
-.ikh-card-inner { position: relative !important; height: 100% !important; overflow: hidden !important; border-radius: inherit !important; background: #0b0b12 !important; }
-.ikh-card-inner::after { content: "" !important; position: absolute !important; inset: 55% 0 0 !important; background: linear-gradient(transparent,rgba(3,3,8,.92)) !important; }
-.ikh-photo { object-fit: cover !important; transition: scale 1.2s ease !important; }
-.ikh-card:hover .ikh-photo { scale: 1.06 !important; }
+.ikh-bg {
+  object-fit: cover !important;
+  object-position: center !important;
+  z-index: -2 !important;
+}
 
-.ikh-title { grid-area: title !important; align-self: end !important; text-align: center !important; animation: ikh-in .8s .15s ease both !important; }
-.ikh .ikh-eyebrow { display: flex !important; align-items: center !important; justify-content: center !important; gap: 18px !important; margin: 0 !important; letter-spacing: .5em !important; font-size: 14px !important; color: #fff !important; }
-.ikh-eyebrow::before, .ikh-eyebrow::after { content: "" !important; width: 60px !important; height: 1px !important; background: rgba(255,255,255,.55) !important; }
-.ikh .ikh-title h1 { margin: 16px 0 !important; color: #fff !important; font-weight: 400 !important; font-size: clamp(120px,15vw,210px) !important; line-height: .86 !important; letter-spacing: .01em !important; }
-.ikh .ikh-tagline { margin: 0 !important; font-size: clamp(16px,1.7vw,22px) !important; color: #fff !important; }
-.ikh-tagline::after { content: "" !important; display: block !important; width: 200px !important; max-width: 80% !important; height: 3px !important; margin: 18px auto 0 !important; background: var(--grad) !important; }
+.ikh::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  background: radial-gradient(circle, rgba(255, 255, 255, .72) 0 1px, transparent 1.8px) 19px 7px/149px 127px, radial-gradient(circle, rgba(255, 255, 255, .38) 0 1.3px, transparent 2.1px) 71px 51px/227px 163px, radial-gradient(circle, rgba(255, 255, 255, .82) 0 1.2px, transparent 1.9px) 43px 113px/281px 211px, radial-gradient(circle, rgba(255, 255, 255, .48) 0 1.1px, transparent 1.8px) 137px 29px/347px 269px, radial-gradient(circle at 18% 55%, rgba(8, 120, 232, .18), transparent 40%), linear-gradient(180deg, rgba(3, 3, 8, .65), rgba(3, 3, 8, .3) 45%, rgba(3, 3, 8, .8)) !important;
+}
 
-.ikh-actions { grid-area: actions !important; align-self: start !important; justify-self: center !important; width: min(100%,520px) !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; margin-top: 26px !important; animation: ikh-in .8s .3s ease both !important; }
-.ikh-action-row { display: flex !important; gap: 10px !important; }
-.ikh-action-row .ikh-btn { min-width: 170px !important; }
-.ikh-action-row .ikh-login-link { min-width: 140px !important; }
-.ikh-language { flex: 0 0 auto !important; }
-.ikh-language .Ika-language-switcher { position: relative !important; }
-.ikh-language .Ika-language-trigger { min-height: 50px !important; min-width: 62px !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important; padding: 8px !important; border: 1px solid rgba(255,255,255,.85) !important; border-radius: 12px !important; color: #fff !important; background: rgba(8,8,14,.4) !important; backdrop-filter: blur(10px) !important; }
-.ikh-language .Ika-language-current { display: none !important; }
-.ikh-language .Ika-language-chevron { display: inline-block !important; }
-.ikh-language .Ika-language-menu { right: 0 !important; bottom: calc(100% + 10px) !important; top: auto !important; min-width: 190px !important; padding: 8px !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 14px !important; background: rgba(16,17,18,.98) !important; box-shadow: 0 18px 44px rgba(0,0,0,.48) !important; backdrop-filter: blur(16px) !important; }
-.ikh-language .Ika-language-option { min-height: 48px !important; border-radius: 9px !important; color: #f5f3ef !important; }
-.ikh-language .Ika-language-option:hover,.ikh-language .Ika-language-option:focus-visible { color: #fff !important; background: rgba(232,65,53,.16) !important; }
-.ikh-language .Ika-language-option.is-selected { color: #fff !important; background: #e84135 !important; }
-.ikh-language .Ika-language-option-check { color: #fff !important; }
-.ikh-language .Ika-language-chevron { color: #fff !important; }
-.ikh-language .Ika-language-option[lang="ar"] .Ika-language-option-name { direction: rtl !important; text-align: right !important; }
-.ikh .ikh-btn { min-height: 50px !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; padding: 8px 18px !important; border: 1px solid rgba(255,255,255,.85) !important; border-radius: 12px !important; background: rgba(8,8,14,.4) !important; backdrop-filter: blur(10px) !important; color: #fff !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .12em !important; text-transform: uppercase !important; text-align: center !important; text-decoration: none !important; transition: background-color .25s, translate .25s, filter .25s !important; }
-.ikh .ikh-btn:hover { translate: 0 -2px !important; background-color: rgba(255,255,255,.14) !important; }
-.ikh .ikh-primary { border: 0 !important; background: var(--grad) !important; }
-.ikh .ikh-primary:hover { filter: brightness(1.18) !important; }
-.ikh .ikh-menu { position: absolute !important; z-index: 1 !important; bottom: 30px !important; left: 50% !important; transform: translateX(-50%) !important; white-space: nowrap !important; }
-.ikh a:focus-visible, .ikh button:focus-visible { outline: 2px solid #5bc0ff !important; outline-offset: 3px !important; }
+.ikh-mobile-bg,
+.ikh-mobile-topbar,
+.ikh-mobile-footer {
+  display: none !important;
+}
 
-.ikh-phone { position: fixed !important; z-index: 1000 !important; left: 16px !important; bottom: calc(78px + env(safe-area-inset-bottom)) !important; width: 52px !important; height: 52px !important; display: grid !important; place-items: center !important; border: 1px solid #25d366 !important; border-radius: 50% !important; background: #25d366 !important; color: #123b27 !important; box-shadow: 0 10px 28px rgba(16,43,30,.25) !important; transition: opacity 160ms ease, transform 180ms ease !important; }
-.ikh-dots { position: absolute !important; bottom: 30px !important; left: 50% !important; translate: -50% !important; display: flex !important; }
-.ikh-dots button { width: 28px !important; height: 32px !important; border: 0 !important; padding: 0 !important; background: transparent !important; }
-.ikh-dots button::after { content: "" !important; display: block !important; width: 8px !important; height: 8px !important; margin: auto !important; border-radius: 8px !important; background: rgba(255,255,255,.45) !important; }
-.ikh-dots button[aria-current="true"]::after { width: 20px !important; background: #fff !important; }
-@keyframes ikh-in { from { opacity: 0; transform: translateY(24px); } }
-@keyframes ikh-cart-badge-pop { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .ikh-mobile-cart-count { animation: none !important; } }
+.ikh-brand-logo {
+  position: absolute !important;
+  z-index: 4 !important;
+  top: 26px !important;
+  left: 50% !important;
+  width: 92px !important;
+  height: 92px !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  border-radius: 50% !important;
+  background: rgba(8, 8, 14, .72) !important;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .32) !important;
+  object-fit: contain !important;
+  transform: translateX(-50%) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.ikh-layout {
+  width: min(100%, 1180px) !important;
+  margin: auto !important;
+  display: grid !important;
+  grid-template-columns: minmax(360px, 440px) 1fr !important;
+  grid-template-areas: "card title" "card actions" !important;
+  grid-template-rows: auto auto !important;
+  column-gap: clamp(40px, 8vw, 130px) !important;
+  align-items: center !important;
+}
+
+.ikh-card {
+  grid-area: card !important;
+  height: clamp(500px, 72svh, 640px) !important;
+  padding: 1.5px !important;
+  border-radius: 20px 72px 20px 48px !important;
+  background: linear-gradient(145deg, #0878e8, rgba(100, 72, 216, .3) 50%, #c236b5) !important;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .55), -20px 0 60px rgba(8, 120, 232, .15) !important;
+  animation: ikh-in .8s ease both !important;
+  transition: translate .4s !important;
+}
+
+.ikh-card:hover {
+  translate: 0 -6px !important;
+}
+
+.ikh-card-inner {
+  position: relative !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  border-radius: inherit !important;
+  background: #0b0b12 !important;
+}
+
+.ikh-card-inner::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 55% 0 0 !important;
+  background: linear-gradient(transparent, rgba(3, 3, 8, .92)) !important;
+}
+
+.ikh-photo {
+  object-fit: cover !important;
+  transition: scale 1.2s ease !important;
+}
+
+.ikh-card:hover .ikh-photo {
+  scale: 1.06 !important;
+}
+
+.ikh-title {
+  grid-area: title !important;
+  align-self: end !important;
+  text-align: center !important;
+  animation: ikh-in .8s .15s ease both !important;
+}
+
+.ikh .ikh-eyebrow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 18px !important;
+  margin: 0 !important;
+  letter-spacing: .5em !important;
+  font-size: 14px !important;
+  color: #fff !important;
+}
+
+.ikh-eyebrow::before,
+.ikh-eyebrow::after {
+  content: "" !important;
+  width: 60px !important;
+  height: 1px !important;
+  background: rgba(255, 255, 255, .55) !important;
+}
+
+.ikh .ikh-title h1 {
+  margin: 16px 0 !important;
+  color: #fff !important;
+  font-weight: 400 !important;
+  font-size: clamp(120px, 15vw, 210px) !important;
+  line-height: .86 !important;
+  letter-spacing: .01em !important;
+}
+
+.ikh .ikh-tagline {
+  margin: 0 !important;
+  font-size: clamp(16px, 1.7vw, 22px) !important;
+  color: #fff !important;
+}
+
+.ikh-tagline::after {
+  content: "" !important;
+  display: block !important;
+  width: 200px !important;
+  max-width: 80% !important;
+  height: 3px !important;
+  margin: 18px auto 0 !important;
+  background: var(--grad) !important;
+}
+
+.ikh-actions {
+  grid-area: actions !important;
+  align-self: start !important;
+  justify-self: center !important;
+  width: min(100%, 520px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  margin-top: 26px !important;
+  animation: ikh-in .8s .3s ease both !important;
+}
+
+.ikh-action-row {
+  display: flex !important;
+  gap: 10px !important;
+}
+
+.ikh-action-row .ikh-btn {
+  min-width: 170px !important;
+}
+
+.ikh-action-row .ikh-login-link {
+  min-width: 140px !important;
+}
+
+.ikh-language {
+  flex: 0 0 auto !important;
+}
+
+.ikh-language .Ika-language-switcher {
+  position: relative !important;
+}
+
+.ikh-language .Ika-language-trigger {
+  min-height: 50px !important;
+  min-width: 62px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 8px !important;
+  border: 1px solid rgba(255, 255, 255, .85) !important;
+  border-radius: 12px !important;
+  color: #fff !important;
+  background: rgba(8, 8, 14, .4) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.ikh-language .Ika-language-current {
+  display: none !important;
+}
+
+.ikh-language .Ika-language-chevron {
+  display: inline-block !important;
+}
+
+.ikh-language .Ika-language-menu {
+  right: 0 !important;
+  bottom: calc(100% + 10px) !important;
+  top: auto !important;
+  min-width: 190px !important;
+  padding: 8px !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  border-radius: 14px !important;
+  background: rgba(16, 17, 18, .98) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .48) !important;
+  backdrop-filter: blur(16px) !important;
+}
+
+.ikh-language .Ika-language-option {
+  min-height: 48px !important;
+  border-radius: 9px !important;
+  color: #f5f3ef !important;
+}
+
+.ikh-language .Ika-language-option:hover,
+.ikh-language .Ika-language-option:focus-visible {
+  color: #fff !important;
+  background: rgba(232, 65, 53, .16) !important;
+}
+
+.ikh-language .Ika-language-option.is-selected {
+  color: #fff !important;
+  background: #e84135 !important;
+}
+
+.ikh-language .Ika-language-option-check {
+  color: #fff !important;
+}
+
+.ikh-language .Ika-language-chevron {
+  color: #fff !important;
+}
+
+.ikh-language .Ika-language-option[lang="ar"] .Ika-language-option-name {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+.ikh .ikh-btn {
+  min-height: 50px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 8px 18px !important;
+  border: 1px solid rgba(255, 255, 255, .85) !important;
+  border-radius: 12px !important;
+  background: rgba(8, 8, 14, .4) !important;
+  backdrop-filter: blur(10px) !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  transition: background-color .25s, translate .25s, filter .25s !important;
+}
+
+.ikh .ikh-btn:hover {
+  translate: 0 -2px !important;
+  background-color: rgba(255, 255, 255, .14) !important;
+}
+
+.ikh .ikh-primary {
+  border: 0 !important;
+  background: var(--grad) !important;
+}
+
+.ikh .ikh-primary:hover {
+  filter: brightness(1.18) !important;
+}
+
+.ikh .ikh-menu {
+  position: absolute !important;
+  z-index: 1 !important;
+  bottom: 30px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  white-space: nowrap !important;
+}
+
+.ikh a:focus-visible,
+.ikh button:focus-visible {
+  outline: 2px solid #5bc0ff !important;
+  outline-offset: 3px !important;
+}
+
+.ikh-phone {
+  position: fixed !important;
+  z-index: 1000 !important;
+  left: 16px !important;
+  bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+  width: 52px !important;
+  height: 52px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid #25d366 !important;
+  border-radius: 50% !important;
+  background: #25d366 !important;
+  color: #123b27 !important;
+  box-shadow: 0 10px 28px rgba(16, 43, 30, .25) !important;
+  transition: opacity 160ms ease, transform 180ms ease !important;
+}
+
+.ikh-dots {
+  position: absolute !important;
+  bottom: 30px !important;
+  left: 50% !important;
+  translate: -50% !important;
+  display: flex !important;
+}
+
+.ikh-dots button {
+  width: 28px !important;
+  height: 32px !important;
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.ikh-dots button::after {
+  content: "" !important;
+  display: block !important;
+  width: 8px !important;
+  height: 8px !important;
+  margin: auto !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, .45) !important;
+}
+
+.ikh-dots button[aria-current="true"]::after {
+  width: 20px !important;
+  background: #fff !important;
+}
+
+@keyframes ikh-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes ikh-cart-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(.65);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ikh-mobile-cart-count {
+    animation: none !important;
+  }
+}
 
 /* Header, only on pages with this hero */
-body:has(.ikh) .Ika-header:not(.is-scrolled) { background: transparent !important; }
-body:has(.ikh) .Ika-desktop-nav a.is-active { color: #23a0ff !important; border-color: #6448d8 !important; }
-body:has(.ikh) .Ika-count-badge { background: #8b3fc8 !important; }
-body:has(.ikh) .Ika-floating-panel .Ika-count-badge { background: #e84135 !important; color: #fff !important; }
-.Ika-brand .Ika-brand-logo { display: block !important; width: auto !important; height: 76px !important; object-fit: contain !important; }
-.Ika-location { padding: 6px 14px !important; border: 1px solid rgba(255,255,255,.35) !important; border-radius: 99px !important; color: #fff !important; font-size: 12px !important; white-space: nowrap !important; }
+body:has(.ikh) .Ika-header:not(.is-scrolled) {
+  background: transparent !important;
+}
+
+body:has(.ikh) .Ika-desktop-nav a.is-active {
+  color: #23a0ff !important;
+  border-color: #6448d8 !important;
+}
+
+body:has(.ikh) .Ika-count-badge {
+  background: #8b3fc8 !important;
+}
+
+body:has(.ikh) .Ika-floating-panel .Ika-count-badge {
+  background: #e84135 !important;
+  color: #fff !important;
+}
+
+.Ika-brand .Ika-brand-logo {
+  display: block !important;
+  width: auto !important;
+  height: 76px !important;
+  object-fit: contain !important;
+}
+
+.Ika-location {
+  padding: 6px 14px !important;
+  border: 1px solid rgba(255, 255, 255, .35) !important;
+  border-radius: 99px !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
 
 @media (min-width:768px) and (max-width:1199px) {
-  .ikh-layout { grid-template-columns: 46% 1fr !important; column-gap: 32px !important; }
-  .ikh .ikh-title h1 { font-size: 15vw !important; }
+  .ikh-layout {
+    grid-template-columns: 46% 1fr !important;
+    column-gap: 32px !important;
+  }
+
+  .ikh .ikh-title h1 {
+    font-size: 15vw !important;
+  }
 }
+
 @media (max-width:767px) {
-  .ikh { min-height: 100svh !important; height: 100svh !important; padding: 0 !important; align-items: center !important; background: #08090b !important; }
-  .ikh-bg { display: none !important; }
-  .ikh-mobile-bg { position: absolute !important; inset: 0 !important; z-index: -2 !important; display: block !important; width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center center !important; }
-  .ikh::after { z-index: -1 !important; background: radial-gradient(circle,rgba(255,255,255,.66) 0 1px,transparent 1.8px) 17px 6px/131px 109px, radial-gradient(circle,rgba(255,255,255,.38) 0 1.1px,transparent 1.9px) 49px 41px/179px 137px, radial-gradient(circle,rgba(255,255,255,.74) 0 1.1px,transparent 1.8px) 29px 83px/211px 169px, linear-gradient(180deg,rgba(5,6,8,.58) 0%,rgba(5,6,8,.12) 24%,rgba(5,6,8,.22) 52%,rgba(5,6,8,.78) 100%) !important; }
-  .ikh-brand-logo { display: none !important; }
-  .ikh-mobile-bg { animation: ikh-mobile-zoom 18s ease-in-out infinite alternate !important; }
-  .ikh-mobile-topbar { direction:ltr!important; position: fixed !important; z-index:2147483647!important; top: 0 !important; left: 0 !important; right: 0 !important; height: 68px !important; display: grid !important; grid-template-columns: minmax(0,1fr) 52px minmax(0,1fr) !important; align-items: center !important; padding: env(safe-area-inset-top) 16px 0 !important; background: rgba(8,9,11,.78) !important; border-bottom:1px solid rgba(255,255,255,.06)!important; backdrop-filter:blur(14px)!important; }
-  .ikh-mobile-brand { grid-column:2!important; width:52px!important; height:52px!important; display:grid!important; place-items:center!important; text-decoration:none!important; }
-  .ikh-mobile-brand img { width:52px!important; height:52px!important; object-fit:contain!important; }
-  .ikh-mobile-menu { grid-column:1!important; grid-row:1!important; justify-self:start!important; }
-  .ikh-mobile-top-actions { grid-column:3!important; grid-row:1!important; justify-self:end!important; display: flex !important; align-items: center !important; gap: 7px !important; }
-  .ikh-mobile-location .Ika-language-trigger { width: 54px !important; min-width: 54px !important; min-height: 40px !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; color: #fff !important; background: transparent !important; box-shadow: none !important; }
-  .ikh-mobile-location .Ika-language-current { display: none !important; }
-  .ikh-mobile-location .Ika-language-chevron { display: inline-block !important; color: #fff !important; }
-  .ikh-mobile-location .Ika-language-menu { top: calc(100% + 8px) !important; right: 0 !important; bottom: auto !important; }
-  .ikh-mobile-cart,.ikh-mobile-account,.ikh-mobile-menu { width: 38px !important; height: 38px !important; display: grid !important; place-items: center !important; padding: 0 !important; border: 0 !important; color: #fff !important; background: transparent !important; font-size: 17px !important; }
-  .ikh-mobile-menu.Ika-icon-outline { border: 1px solid #e8e5de !important; border-radius: 9px !important; color: #183d2b !important; background: #fff !important; }
-  .ikh-mobile-account { text-decoration: none !important; }
-  .ikh-mobile-cart { position: relative !important; }
-  .ikh-mobile-cart-count { position: absolute !important; top: -3px !important; right: -4px !important; min-width: 17px !important; height: 17px !important; padding: 0 4px !important; display: grid !important; place-items: center !important; border: 1px solid rgba(255,255,255,.9) !important; border-radius: 999px !important; color: #fff !important; background: #d83b36 !important; box-shadow: 0 2px 8px rgba(0,0,0,.35) !important; font-size: 9px !important; font-weight: 800 !important; line-height: 1 !important; animation: ikh-cart-badge-pop 260ms cubic-bezier(.2,.8,.3,1.3) both !important; }
-  .ikh-layout { position: relative !important; z-index: 2 !important; width: 100% !important; height: 100svh !important; min-height: 620px !important; margin: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; grid-template: none !important; padding: 120px 18px 150px !important; animation: ikh-mobile-enter 1.05s cubic-bezier(.16,.84,.32,1) both !important; }
-  .ikh-card { display: none !important; }
-  .ikh-title { width: 100% !important; align-self: center !important; margin-top: 34px !important; text-align: center !important; }
-  .ikh .ikh-eyebrow { gap: 10px !important; margin: 0 0 8px !important; font-size: 9px !important; font-weight: 800 !important; letter-spacing: .34em !important; }
-  .ikh-eyebrow::before,.ikh-eyebrow::after { width: 34px !important; height: 1px !important; }
-  .ikh .ikh-title h1 { margin: 8px 0 10px !important; color: #fff !important; font-family: "Bebas Neue",Impact,sans-serif !important; font-size: clamp(92px,28vw,118px) !important; font-weight: 400 !important; line-height: .82 !important; letter-spacing: .01em !important; }
-  .ikh .ikh-tagline { margin: 0 !important; font-size: 14px !important; }
-  .ikh-tagline::after { display: none !important; }
-  .ikh-actions { width: 100% !important; margin-top: 58px !important; flex-direction: column !important; gap: 0 !important; }
-  .ikh-action-row { width: 100% !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
-  .ikh-action-row .ikh-btn { width: 100% !important; min-width: 0 !important; height:42px!important; min-height:42px!important; border-radius:0!important; padding:6px 7px!important; font-size:10px!important; letter-spacing:.08em!important; }
-  .ikh-action-row .ikh-login-link { grid-column: 1 / -1 !important; }
-  .ikh-language { display: none !important; }
-  .ikh-desktop-action { display: none !important; }
-  .ikh-mobile-action { display: inline !important; }
-  .ikh-mobile-footer { position: absolute !important; z-index: 5 !important; left: 50% !important; right: auto !important; bottom: 28px !important; width: min(calc(100% - 120px), 260px) !important; display: grid !important; justify-items: center !important; gap: 3px !important; text-align: center !important; transform: translateX(-50%) !important; text-shadow: 0 2px 10px rgba(0,0,0,.8) !important; }
-  .ikh-mobile-footer span { font-size: 12px !important; }
-  .ikh-mobile-footer strong { font-size: 12px !important; font-weight: 500 !important; }
-  .ikh-mobile-footer p { margin: 2px 0 0 !important; font-size: 11px !important; }
-  .ikh-mobile-footer p b { color: #f4c542 !important; }
-  .ikh-phone { position: fixed !important; z-index: 1000 !important; left: 16px !important; bottom: calc(78px + env(safe-area-inset-bottom)) !important; width: 52px !important; height: 52px !important; border: 1px solid #25d366 !important; background: #25d366 !important; color: #123b27 !important; box-shadow: 0 8px 24px rgba(16,43,30,.25) !important; }
-  .ikh-dots { display: none !important; }
-  body:has(.ikh) .Ika-bottom-nav { display: none !important; }
-  body:has(.ikh) .Ika-floating-panel { display: grid !important; z-index: 1006 !important; }
-  body:has(.ikh) .Ika-floating-whatsapp { display:grid!important; }
-  body:has(.ikh) .Ika-back-to-top { display:grid!important; }
+  .ikh {
+    min-height: 100svh !important;
+    height: 100svh !important;
+    padding: 0 !important;
+    align-items: center !important;
+    background: #08090b !important;
+  }
+
+  .ikh-bg {
+    display: none !important;
+  }
+
+  .ikh-mobile-bg {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: -2 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+
+  .ikh::after {
+    z-index: -1 !important;
+    background: radial-gradient(circle, rgba(255, 255, 255, .66) 0 1px, transparent 1.8px) 17px 6px/131px 109px, radial-gradient(circle, rgba(255, 255, 255, .38) 0 1.1px, transparent 1.9px) 49px 41px/179px 137px, radial-gradient(circle, rgba(255, 255, 255, .74) 0 1.1px, transparent 1.8px) 29px 83px/211px 169px, linear-gradient(180deg, rgba(5, 6, 8, .58) 0%, rgba(5, 6, 8, .12) 24%, rgba(5, 6, 8, .22) 52%, rgba(5, 6, 8, .78) 100%) !important;
+  }
+
+  .ikh-brand-logo {
+    display: none !important;
+  }
+
+  .ikh-mobile-bg {
+    animation: ikh-mobile-zoom 18s ease-in-out infinite alternate !important;
+  }
+
+  .ikh-mobile-topbar {
+    direction: ltr !important;
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 68px !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr) !important;
+    align-items: center !important;
+    padding: env(safe-area-inset-top) 16px 0 !important;
+    background: rgba(8, 9, 11, .78) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .06) !important;
+    backdrop-filter: blur(14px) !important;
+  }
+
+  .ikh-mobile-brand {
+    grid-column: 2 !important;
+    width: 52px !important;
+    height: 52px !important;
+    display: grid !important;
+    place-items: center !important;
+    text-decoration: none !important;
+  }
+
+  .ikh-mobile-brand img {
+    width: 52px !important;
+    height: 52px !important;
+    object-fit: contain !important;
+  }
+
+  .ikh-mobile-menu {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+  }
+
+  .ikh-mobile-top-actions {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+  }
+
+  .ikh-mobile-location .Ika-language-trigger {
+    width: 54px !important;
+    min-width: 54px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: #fff !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .ikh-mobile-location .Ika-language-current {
+    display: none !important;
+  }
+
+  .ikh-mobile-location .Ika-language-chevron {
+    display: inline-block !important;
+    color: #fff !important;
+  }
+
+  .ikh-mobile-location .Ika-language-menu {
+    top: calc(100% + 8px) !important;
+    right: 0 !important;
+    bottom: auto !important;
+  }
+
+  .ikh-mobile-cart,
+  .ikh-mobile-account,
+  .ikh-mobile-menu {
+    width: 38px !important;
+    height: 38px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color: #fff !important;
+    background: transparent !important;
+    font-size: 17px !important;
+  }
+
+  .ikh-mobile-menu.Ika-icon-outline {
+    border: 1px solid #e8e5de !important;
+    border-radius: 9px !important;
+    color: #ffffff !important;
+    background: #ffffff00 !important;
+  }
+
+  .ikh-mobile-account {
+    text-decoration: none !important;
+  }
+
+  .ikh-mobile-cart {
+    position: relative !important;
+  }
+
+  .ikh-mobile-cart-count {
+    position: absolute !important;
+    top: -3px !important;
+    right: -4px !important;
+    min-width: 17px !important;
+    height: 17px !important;
+    padding: 0 4px !important;
+    display: grid !important;
+    place-items: center !important;
+    border: 1px solid rgba(255, 255, 255, .9) !important;
+    border-radius: 999px !important;
+    color: #fff !important;
+    background: #d83b36 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .35) !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    animation: ikh-cart-badge-pop 260ms cubic-bezier(.2, .8, .3, 1.3) both !important;
+  }
+
+  .ikh-layout {
+    position: relative !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    height: 100svh !important;
+    min-height: 620px !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    grid-template: none !important;
+    padding: 120px 18px 150px !important;
+    animation: ikh-mobile-enter 1.05s cubic-bezier(.16, .84, .32, 1) both !important;
+  }
+
+  .ikh-card {
+    display: none !important;
+  }
+
+  .ikh-title {
+    width: 100% !important;
+    align-self: center !important;
+    margin-top: 34px !important;
+    text-align: center !important;
+  }
+
+  .ikh .ikh-eyebrow {
+    gap: 10px !important;
+    margin: 0 0 8px !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    letter-spacing: .34em !important;
+  }
+
+  .ikh-eyebrow::before,
+  .ikh-eyebrow::after {
+    width: 34px !important;
+    height: 1px !important;
+  }
+
+  .ikh .ikh-title h1 {
+    margin: 8px 0 10px !important;
+    color: #fff !important;
+    font-family: "Bebas Neue", Impact, sans-serif !important;
+    font-size: clamp(92px, 28vw, 118px) !important;
+    font-weight: 400 !important;
+    line-height: .82 !important;
+    letter-spacing: .01em !important;
+  }
+
+  .ikh .ikh-tagline {
+    margin: 0 !important;
+    font-size: 14px !important;
+  }
+
+  .ikh-tagline::after {
+    display: none !important;
+  }
+
+  .ikh-actions {
+    width: 100% !important;
+    margin-top: 58px !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+
+  .ikh-action-row {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  .ikh-action-row .ikh-btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    border-radius: 0 !important;
+    padding: 6px 7px !important;
+    font-size: 10px !important;
+    letter-spacing: .08em !important;
+  }
+
+  .ikh-action-row .ikh-login-link {
+    grid-column: 1 / -1 !important;
+  }
+
+  .ikh-language {
+    display: none !important;
+  }
+
+  .ikh-desktop-action {
+    display: none !important;
+  }
+
+  .ikh-mobile-action {
+    display: inline !important;
+  }
+
+  .ikh-mobile-footer {
+    position: absolute !important;
+    z-index: 5 !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 28px !important;
+    width: min(calc(100% - 120px), 260px) !important;
+    display: grid !important;
+    justify-items: center !important;
+    gap: 3px !important;
+    text-align: center !important;
+    transform: translateX(-50%) !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .8) !important;
+  }
+
+  .ikh-mobile-footer span {
+    font-size: 12px !important;
+  }
+
+  .ikh-mobile-footer strong {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+  }
+
+  .ikh-mobile-footer p {
+    margin: 2px 0 0 !important;
+    font-size: 11px !important;
+  }
+
+  .ikh-mobile-footer p b {
+    color: #f4c542 !important;
+  }
+
+  .ikh-phone {
+    position: fixed !important;
+    z-index: 1000 !important;
+    left: 16px !important;
+    bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+    width: 52px !important;
+    height: 52px !important;
+    border: 1px solid #25d366 !important;
+    background: #25d366 !important;
+    color: #123b27 !important;
+    box-shadow: 0 8px 24px rgba(16, 43, 30, .25) !important;
+  }
+
+  .ikh-dots {
+    display: none !important;
+  }
+
+  body:has(.ikh) .Ika-bottom-nav {
+    display: none !important;
+  }
+
+  body:has(.ikh) .Ika-floating-panel {
+    display: grid !important;
+    z-index: 1006 !important;
+  }
+
+  body:has(.ikh) .Ika-floating-whatsapp {
+    display: grid !important;
+  }
+
+  body:has(.ikh) .Ika-back-to-top {
+    display: grid !important;
+  }
 }
-.ikh-desktop-action { display: inline; }
-.ikh-mobile-action { display: none; }
-@keyframes ikh-mobile-enter { from { opacity: 0; transform: translate3d(0,55svh,0) scale(.98); } to { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
-@keyframes ikh-mobile-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
-@media (prefers-reduced-motion:reduce) { .ikh *, .ikh *::before { animation: none !important; transition: none !important; } }
+
+.ikh-desktop-action {
+  display: inline;
+}
+
+.ikh-mobile-action {
+  display: none;
+}
+
+@keyframes ikh-mobile-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 55svh, 0) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ikh-mobile-zoom {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+  .ikh *,
+  .ikh *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
