@@ -9,6 +9,7 @@ import type { ProductTranslations } from "../../../../features/products/translat
 import { toLocalImageUrl } from "../../../../lib/image-url";
 import { LanguageSwitcher } from "../../../i18n/LocaleProvider";
 import { useStore } from "../../../store/StoreProvider";
+import ScrollIndicator from "./ScrollIndicator";
 import "./hero.css";
 
 const display = Bebas_Neue({ weight: "400", subsets: ["latin"] });
@@ -127,6 +128,8 @@ export default function HeroSection({ slides = [], isAuthenticated = false, toda
             ))}
           </div>
         )}
+
+        <ScrollIndicator />
       </section>
       <a className="ikh-phone" href="tel:+212632933941" aria-label="Appeler IKA Sushi">
         <i className="fas fa-phone" aria-hidden="true" />

@@ -1,0 +1,65 @@
+.ikh-scroll {
+  /* Tokens: map these to your theme variables */
+  --ikh-scroll-ink: white;
+  --ikh-scroll-offset: 20px;
+  --ikh-scroll-height: 96px;
+  --ikh-scroll-jump: 18px;
+
+  position: absolute;
+  z-index: 5;
+  inset-inline: 0;
+  bottom: 30px;
+  margin-inline: auto;
+  width: 48px; /* comfortable tap target */
+  display: flex;
+  justify-content: center;
+  padding-top: var(--ikh-scroll-jump);
+  border: 0;
+  background: none;
+  color: var(--ikh-scroll-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ikh-scroll:hover,
+.ikh-scroll:focus-visible { color: var(--ikh-scroll-ink); }
+
+/* keyboard users only */
+.ikh-scroll:focus-visible {
+  outline: 2px solid var(--ikh-scroll-ink);
+  outline-offset: 4px;
+}
+
+.ikh-scroll-arrow {
+  height: var(--ikh-scroll-height);
+  width: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 2px 6px black);
+  animation: ikh-scroll-jump 1.4s infinite;
+  transition: scale 0.25s ease;
+}
+
+.ikh-scroll:hover .ikh-scroll-arrow { scale: 1.1; }
+
+/* crouch, jump up, fall, land, small rebound */
+@keyframes ikh-scroll-jump {
+  0%, 100% { transform: translateY(0) scale(1, 1); animation-timing-function: ease-out; }
+  10%      { transform: translateY(0) scale(1.08, 0.92); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  40%      { transform: translateY(calc(-1 * var(--ikh-scroll-jump))) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  65%      { transform: translateY(0) scale(1.08, 0.92); animation-timing-function: ease-out; }
+  78%      { transform: translateY(calc(-0.25 * var(--ikh-scroll-jump))) scale(1, 1); animation-timing-function: ease-in; }
+  90%      { transform: translateY(0) scale(1, 1); }
+}
+
+@media (max-width: 767px) {
+  .ikh-scroll {
+    --ikh-scroll-offset: 56px; /* clears the mobile footer bar */
+    --ikh-scroll-height: 72px;
+    --ikh-scroll-jump: 14px;
+    margin-bottom: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ikh-scroll-arrow { animation: none; transition: none; }
+}
