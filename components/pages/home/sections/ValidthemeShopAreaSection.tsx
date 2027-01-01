@@ -24,7 +24,7 @@ export default function ValidthemeShopAreaSection({
   const manualCategoryNavigationTimerRef = useRef<number | null>(null);
   const syncActiveCategoryRef = useRef<() => void>(() => {});
   const categoryNavRef = useRef<HTMLElement>(null);
-  const searchFormRef = useRef<HTMLFormElement>(null);
+  const searchDialogRef = useRef<HTMLDialogElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase(locale);
   const searchResults = normalizedQuery
@@ -117,6 +117,23 @@ export default function ValidthemeShopAreaSection({
       block: "start",
     });
   };
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setSearchQuery("");
+  };
+
+  useEffect(() => {
+    const dialog = searchDialogRef.current;
+    if (!dialog) return;
+
+    if (searchOpen && !dialog.open) {
+      dialog.showModal();
+      searchInputRef.current?.focus({ preventScroll: true });
+    } else if (!searchOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [searchOpen]);
 
   useEffect(() => {
     let observer: IntersectionObserver | null = null;
@@ -221,45 +238,6 @@ export default function ValidthemeShopAreaSection({
     };
   }, [categories]);
 
-  useEffect(() => {
-    if (!searchOpen || !window.matchMedia("(max-width: 767px)").matches) return;
-
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-
-    const isKeyboardVisible = () => window.innerHeight - viewport.height > 120;
-    let keyboardWasVisible = isKeyboardVisible();
-    const handleViewportResize = () => {
-      const keyboardIsVisible = isKeyboardVisible();
-      if (keyboardWasVisible && !keyboardIsVisible) setSearchOpen(false);
-      keyboardWasVisible = keyboardIsVisible;
-    };
-
-    const handleFocusOut = () => {
-      const activeElement = document.activeElement;
-      if (
-        !searchFormRef.current ||
-        !searchInputRef.current ||
-        activeElement === searchInputRef.current ||
-        searchFormRef.current.contains(activeElement)
-      ) {
-        return;
-      }
-
-      setSearchOpen(false);
-    };
-
-    viewport.addEventListener("resize", handleViewportResize);
-    window.addEventListener("resize", handleViewportResize);
-    document.addEventListener("focusin", handleFocusOut);
-
-    return () => {
-      viewport.removeEventListener("resize", handleViewportResize);
-      window.removeEventListener("resize", handleViewportResize);
-      document.removeEventListener("focusin", handleFocusOut);
-    };
-  }, [searchOpen]);
-
   return (
     <section className="validtheme-shop-area default-padding text-center Ika-full-menu">
       <div className="shape-seperate">
@@ -278,61 +256,82 @@ export default function ValidthemeShopAreaSection({
           <i className="fas fa-chevron-right Ika-menu-hint-right" aria-hidden="true" />
         </p>
         <div className="Ika-menu-controls">
-          <form
-            ref={searchFormRef}
-            className="Ika-menu-search"
-            role="search"
-            aria-label={translate("Search menu products", locale)}
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (searchResults[0]) navigateToProduct(searchResults[0]);
-              else setSearchOpen(true);
-            }}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                setSearchOpen(false);
-              }
+          <button
+            className="Ika-menu-search-launcher"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={searchOpen}
+            aria-controls="Ika-menu-search-dialog"
+            onClick={() => {
+              setSearchQuery("");
+              setSearchOpen(true);
             }}
           >
-            <label className="Ika-menu-search-field">
-              <i className="fas fa-search" aria-hidden="true" />
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={searchQuery}
-                placeholder={translate("Search by dish or ingredient...", locale)}
+            <i className="fas fa-search" aria-hidden="true" />
+            <span>{translate("Search by dish or ingredient...", locale)}</span>
+            <i className="fas fa-arrow-right Ika-menu-search-launcher-arrow" aria-hidden="true" />
+          </button>
+          <dialog
+            ref={searchDialogRef}
+            className="Ika-menu-search-dialog"
+            id="Ika-menu-search-dialog"
+            aria-labelledby="Ika-menu-search-title"
+            onCancel={(event) => {
+              event.preventDefault();
+              closeSearch();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                closeSearch();
+              }
+            }}
+            onClose={() => setSearchOpen(false)}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closeSearch();
+            }}
+          >
+            <div className="Ika-menu-search-dialog-panel">
+              <header className="Ika-menu-search-dialog-header">
+                <div>
+                  <span>{translate("THE COMPLETE SELECTION", locale)}</span>
+                  <h3 id="Ika-menu-search-title">{translate("Search menu products", locale)}</h3>
+                </div>
+                <button className="Ika-menu-search-dialog-close Ika-icon-outline" type="button" aria-label={translate("Close", locale)} onClick={closeSearch}>
+                  <i className="fas fa-times" aria-hidden="true" />
+                </button>
+              </header>
+              <form
+                className="Ika-menu-search"
+                role="search"
                 aria-label={translate("Search menu products", locale)}
-                aria-expanded={searchOpen && normalizedQuery.length > 0}
-                aria-controls="Ika-menu-search-results"
-                onChange={(event) => {
-                  setSearchQuery(event.target.value);
-                  setSearchOpen(true);
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (searchResults[0]) navigateToProduct(searchResults[0]);
                 }}
-                onFocus={() => setSearchOpen(true)}
-                onBlur={() => {
-                  if (document.activeElement && searchFormRef.current && !searchFormRef.current.contains(document.activeElement)) {
-                    setSearchOpen(false);
-                  }
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") setSearchOpen(false);
-                }}
-              />
-            </label>
-            <button
-              type="submit"
-              className="Ika-menu-search-submit"
-              aria-label={translate("Search", locale)}
-            >
-              <i className="fas fa-search" aria-hidden="true" />
-            </button>
-            {searchOpen && normalizedQuery.length > 0 && (
-              <div
-                className="Ika-menu-search-results"
-                id="Ika-menu-search-results"
-                aria-live="polite"
               >
-                {searchResults.length > 0 ? (
+                <label className="Ika-menu-search-field">
+                  <i className="fas fa-search" aria-hidden="true" />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={searchQuery}
+                    placeholder={translate("Search by dish or ingredient...", locale)}
+                    aria-label={translate("Search menu products", locale)}
+                    aria-controls="Ika-menu-search-results"
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="Ika-menu-search-submit"
+                  aria-label={translate("Search", locale)}
+                >
+                  <i className="fas fa-search" aria-hidden="true" />
+                </button>
+              </form>
+              <div className="Ika-menu-search-results" id="Ika-menu-search-results" aria-live="polite">
+                {normalizedQuery ? searchResults.length > 0 ? (
                   <ul>
                     {searchResults.map((product) => {
                       const category = categories.find((item) => product.categories.includes(item.id));
@@ -355,10 +354,12 @@ export default function ValidthemeShopAreaSection({
                   </ul>
                 ) : (
                   <p>{translate("No products found", locale)}</p>
+                ) : (
+                  <p>{translate("Search by dish or ingredient...", locale)}</p>
                 )}
               </div>
-            )}
-          </form>
+            </div>
+          </dialog>
         </div>
           <nav
             ref={categoryNavRef}

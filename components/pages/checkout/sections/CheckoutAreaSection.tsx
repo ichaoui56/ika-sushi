@@ -207,7 +207,7 @@ export default function CheckoutAreaSection({ areas, loadError, customer = null 
     <main className="Ika-checkout-page">
       <dialog ref={passwordDialogRef} className="Ika-checkout-password-dialog" onCancel={(event) => { event.preventDefault(); setPasswordDialogOpen(false); }}>
         <section className="Ika-checkout-password-panel" aria-labelledby="Ika-checkout-password-title">
-          <button className="Ika-checkout-password-close Ika-icon-outline" type="button" aria-label={translate("Close", locale)} onClick={() => setPasswordDialogOpen(false)}>
+          <button className="Ika-checkout-password-close" type="button" aria-label={translate("Close", locale)} onClick={() => setPasswordDialogOpen(false)}>
             <i className="fas fa-times" aria-hidden="true" />
           </button>
           <h2 id="Ika-checkout-password-title">{translate("Create your account password", locale)}</h2>
