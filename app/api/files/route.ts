@@ -6,8 +6,8 @@ import { pinata } from "../../../lib/utils/pinata";
 
 export const runtime = "nodejs";
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_REQUEST_BYTES = 6 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 21 * 1024 * 1024;
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
 
   const contentLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
-    return NextResponse.json({ error: "The image must be 5 MB or smaller." }, { status: 413 });
+    return NextResponse.json({ error: "The image must be 20 MB or smaller." }, { status: 413 });
   }
 
   let file: FormDataEntryValue | null;
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (file.size === 0 || file.size > MAX_IMAGE_BYTES) {
-    return NextResponse.json({ error: "The image must be 5 MB or smaller." }, { status: 413 });
+    return NextResponse.json({ error: "The image must be 20 MB or smaller." }, { status: 413 });
   }
 
   if (!process.env.PINATA_JWT || !(process.env.NEXT_PUBLIC_GATEWAY_URL || process.env.PINATA_GATEWAY_URL)) {
